@@ -1,0 +1,25 @@
+# deps
+/node_modules
+/.pnp
+.pnp.*
+
+# next
+/.next/
+/out/
+next-env.d.ts
+
+# build / misc
+/build
+*.tsbuildinfo
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+
+# env (hanya .env.example yang boleh di-commit)
+.env*
+!.env.example
+
+# tooling lokal
+.vercel
+.omc/

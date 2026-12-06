@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#2E4275"/>
+  <g fill="none" stroke="#FEF2C2" stroke-width="6" opacity=".55"><circle cx="256" cy="256" r="170"/><ellipse cx="256" cy="256" rx="110" ry="170"/><ellipse cx="256" cy="256" rx="45" ry="170"/><path d="M86 256h340M110 176h292M110 336h292"/></g>
+  <text x="256" y="318" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="230" fill="#E6D0F6">S</text>
+</svg>

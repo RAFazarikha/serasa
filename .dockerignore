@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.omc
+.claude
+.env*
+!.env.example
+*.md
+Dockerfile

@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* ── Design token Serasa ─────────────────────────────────────── */
+@theme {
+  --color-navy-50: #eef1f8;
+  --color-navy-100: #d9dfee;
+  --color-navy-200: #b3bfdd;
+  --color-navy-300: #8797c2;
+  --color-navy-400: #5a70a3;
+  --color-navy-500: #2e4275;
+  --color-navy-600: #263760;
+  --color-navy-700: #1e2b4b;
+  --color-navy-800: #161f37;
+  --color-navy-900: #0f1626;
+
+  --color-lavender-50: #faf5fe;
+  --color-lavender-100: #f3e8fb;
+  --color-lavender-200: #e6d0f6;
+  --color-lavender-300: #d4b2ee;
+  --color-lavender-400: #bd8ee2;
+  --color-lavender-500: #a06bd0;
+  --color-lavender-600: #8250b0;
+
+  --color-cream-50: #fffaea;
+  --color-cream-100: #fef2c2;
+  --color-cream-200: #fce79a;
+  --color-cream-300: #f8d86a;
+  --color-cream-400: #eec63f;
+  --color-cream-500: #d4a918;
+
+  --color-navy: var(--color-navy-500);
+  --color-lavender: var(--color-lavender-200);
+  --color-cream: var(--color-cream-100);
+
+  /* semantik: berubah mengikuti tema */
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --radius-card: 2rem;
+
+  --animate-flip-in: flip-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes flip-in {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateY(-70deg) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(900px) rotateY(0) scale(1);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  --page: var(--color-lavender-50);
+  --ink: var(--color-navy-700);
+  --ink-soft: var(--color-navy-500);
+  --line: var(--color-lavender-300);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: var(--color-navy-800);
+    --ink: var(--color-lavender-50);
+    --ink-soft: var(--color-lavender-300);
+    --line: var(--color-navy-400);
+    color-scheme: dark;
+  }
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-cream-400);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* reaksi emoji yang melayang naik di layar room */
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-20px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-220px) scale(1);
+  }
+}
+.animate-float-up {
+  animation: float-up 2.2s ease-out forwards;
+}

@@ -1,0 +1,254 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFavorites } from "@/lib/favorites";
+import { randomTwist, TWIST_EVERY, type Twist } from "@/lib/twists";
+import { useUser } from "@/lib/use-user";
+import type { Category, GenerateResponse, Question, Relationship } from "@/lib/schema";
+import { ChipGroup } from "./ChipGroup";
+import { QuestionCard } from "./QuestionCard";
+import { TwistCard } from "./TwistCard";
+
+const RELATIONSHIP_OPTIONS = [
+  { value: "pasangan", label: "Pasangan" },
+  { value: "gebetan", label: "Gebetan" },
+  { value: "teman", label: "Teman" },
+  { value: "keluarga", label: "Keluarga" },
+] as const satisfies readonly { value: Relationship; label: string }[];
+
+const CATEGORY_OPTIONS = [
+  { value: "acak", label: "Acak" },
+  { value: "receh", label: "Receh" },
+  { value: "deep", label: "Deep" },
+  { value: "nostalgia", label: "Nostalgia" },
+  { value: "masa_depan", label: "Masa depan" },
+  { value: "dilema", label: "Dilema" },
+  { value: "seru", label: "Seru" },
+] as const satisfies readonly { value: Category | "acak"; label: string }[];
+
+const INTENSITY_OPTIONS = [
+  { value: "1", label: "1 · Ringan" },
+  { value: "2", label: "2 · Santai" },
+  { value: "3", label: "3 · Lumayan" },
+  { value: "4", label: "4 · Dalam" },
+  { value: "5", label: "5 · Banget" },
+] as const;
+
+const SEEN_LIMIT = 30;
+
+export function Generator() {
+  const [relationship, setRelationship] = useState<Relationship>("pasangan");
+  const [category, setCategory] = useState<Category | "acak">("acak");
+  const [intensity, setIntensity] = useState<string>("2");
+  const [context, setContext] = useState("");
+
+  const [started, setStarted] = useState(false);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [origin, setOrigin] = useState<GenerateResponse["origin"] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [cardKey, setCardKey] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [twist, setTwist] = useState<Twist | null>(null);
+
+  const seen = useRef<string[]>([]);
+  const shown = useRef(0);
+  const busy = useRef(false);
+  const { favorites, toggle } = useFavorites();
+  const userId = useUser()?.id;
+
+  const next = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          relationship,
+          category: category === "acak" ? undefined : category,
+          intensity: Number(intensity),
+          context: context.trim() || undefined,
+          exclude: seen.current,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as GenerateResponse | { error?: string };
+      if (!res.ok || !("question" in data)) {
+        throw new Error(("error" in data && data.error) || "Gagal ambil pertanyaan.");
+      }
+      seen.current = [...seen.current, data.question.id].slice(-SEEN_LIMIT);
+      if (userId) {
+        // riwayat akun: tidak perlu ditunggu, gagal pun tidak mengganggu
+        void fetch("/api/history", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            text: data.question.text,
+            relationship: data.question.relationship,
+            category: data.question.category,
+            questionId: data.question.id,
+          }),
+        }).catch(() => {});
+      }
+      setQuestion(data.question);
+      setOrigin(data.origin);
+      shown.current += 1;
+      // otomatis tiap pertanyaan ke-N; selain itu kartu hilang saat pertanyaan baru
+      setTwist(shown.current % TWIST_EVERY === 0 ? randomTwist() : null);
+      setCardKey((k) => k + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal ambil pertanyaan.");
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
+  }, [relationship, category, intensity, context, userId]);
+
+  useEffect(() => {
+    if (!started) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" && !(e.target instanceof HTMLInputElement)) void next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started, next]);
+
+  async function copy() {
+    if (!question) return;
+    try {
+      await navigator.clipboard.writeText(question.text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setError("Browser nggak ngizinin salin otomatis.");
+    }
+  }
+
+  function start() {
+    setStarted(true);
+    void next();
+  }
+
+  const isFav = !!question && favorites.some((f) => f.text === question.text);
+
+  return (
+    <section id="mulai" aria-labelledby="mulai-title" className="scroll-mt-4 px-5 pb-16 pt-4">
+      <div className="mx-auto w-full max-w-md">
+        <h2 id="mulai-title" className="font-serif text-4xl italic text-lavender">
+          {started ? "Yuk, ngobrol." : "Mau ngobrol sama siapa?"}
+        </h2>
+
+        {!started ? (
+          <form
+            className="mt-6 flex flex-col gap-6 animate-rise"
+            onSubmit={(e) => {
+              e.preventDefault();
+              start();
+            }}
+          >
+            <ChipGroup legend="Sama siapa" name="relationship" options={RELATIONSHIP_OPTIONS} value={relationship} onChange={setRelationship} />
+            <ChipGroup legend="Topiknya" name="category" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
+            <ChipGroup legend="Seberapa dalam" name="intensity" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold text-lavender">
+                Lagi mood apa? <span className="font-normal text-lavender/80">(opsional)</span>
+              </span>
+              <input
+                value={context}
+                onChange={(e) => setContext(e.target.value)}
+                maxLength={140}
+                placeholder="mis. lagi road trip, habis hujan-hujanan"
+                className="w-full rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-cream placeholder:text-lavender/60 focus:border-cream"
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98]"
+            >
+              Mulai ngobrol
+            </button>
+          </form>
+        ) : (
+          <div className="mt-6 flex flex-col gap-8">
+            <QuestionCard question={question} loading={loading} animationKey={cardKey} onNext={() => void next()} />
+
+            {twist && <TwistCard twist={twist} />}
+
+            <div aria-live="polite" className="min-h-5 text-center text-sm text-lavender">
+              {error ? (
+                <span role="alert" className="text-cream">
+                  {error}
+                </span>
+              ) : origin === "bank" && !loading ? (
+                "Diambil dari bank pertanyaan."
+              ) : null}
+            </div>
+
+            <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => void next()}
+                disabled={loading}
+                className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
+              >
+                {loading ? "Sebentar…" : "Acak lagi"}
+              </button>
+              <SecondaryButton onClick={() => setTwist((t) => randomTwist(t?.text))}>🎴 Kartu twist</SecondaryButton>
+              <div className="grid grid-cols-3 gap-3">
+                <SecondaryButton onClick={() => void copy()} disabled={!question}>
+                  {copied ? "Tersalin ✓" : "Salin"}
+                </SecondaryButton>
+                <SecondaryButton onClick={() => question && toggle(question)} disabled={!question} pressed={isFav}>
+                  {isFav ? "♥ Favorit" : "♡ Favorit"}
+                </SecondaryButton>
+                <SecondaryButton onClick={() => setStarted(false)}>Ubah</SecondaryButton>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {favorites.length > 0 && (
+          <details className="mt-10 rounded-2xl border border-cream/20 p-4 text-lavender">
+            <summary className="cursor-pointer text-sm font-semibold">Favorit kamu ({favorites.length})</summary>
+            <ul className="mt-3 flex flex-col gap-3">
+              {favorites.map((f) => (
+                <li key={f.id} className="flex items-start justify-between gap-3 text-sm text-cream">
+                  <span>{f.text}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggle(f)}
+                    aria-label="Hapus dari favorit"
+                    className="shrink-0 rounded-full px-2 text-lavender hover:text-cream"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function SecondaryButton({
+  children,
+  pressed,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { pressed?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      {...props}
+      className="rounded-full border border-lavender/40 px-3 py-3 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.97] disabled:opacity-40 aria-pressed:border-cream aria-pressed:bg-cream/15 aria-pressed:text-cream"
+    >
+      {children}
+    </button>
+  );
+}
