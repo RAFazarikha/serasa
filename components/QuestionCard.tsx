@@ -58,7 +58,7 @@ export function QuestionCard({ question, loading, animationKey, onNext, interact
 
   return (
     <div
-      className="relative mx-auto w-full max-w-md select-none touch-pan-y"
+      className="relative mx-auto w-full max-w-md select-none sm:max-w-xl lg:max-w-none touch-pan-y"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -73,7 +73,7 @@ export function QuestionCard({ question, loading, animationKey, onNext, interact
       <div aria-hidden className="absolute inset-x-2.5 -bottom-1.5 h-full rounded-card bg-lavender-300" />
 
       <div
-        className={`relative flex min-h-[26rem] flex-col overflow-hidden rounded-card bg-lavender p-7 text-navy-700 shadow-xl shadow-navy-900/30 ${interactive ? "cursor-grab active:cursor-grabbing" : ""} ${
+        className={`relative flex min-h-[26rem] flex-col overflow-hidden rounded-card bg-lavender p-7 sm:min-h-[30rem] sm:p-10 lg:min-h-[34rem] lg:p-12 text-navy-700 shadow-xl shadow-navy-900/30 ${interactive ? "cursor-grab active:cursor-grabbing" : ""} ${
           dragging ? "" : "transition-transform duration-300"
         }`}
         style={{ transform: `translateX(${dx}px) rotate(${dx / 25}deg)` }}
@@ -104,7 +104,7 @@ export function QuestionCard({ question, loading, animationKey, onNext, interact
                 </span>
               </div>
 
-              <p className="flex flex-1 items-center py-8 font-serif text-[2rem] italic leading-[1.15] sm:text-4xl">
+              <p className="flex flex-1 items-center py-8 font-serif text-[2rem] italic leading-[1.15] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
                 {question.text}
               </p>
             </>
@@ -113,7 +113,7 @@ export function QuestionCard({ question, loading, animationKey, onNext, interact
           )}
         </div>
 
-        <p className="relative text-center text-xs font-medium text-navy-600">
+        <p className="relative text-center text-xs font-medium text-navy-600 sm:text-sm">
           {loading ? "Lagi mikirin pertanyaan…" : (hint ?? "Geser atau ketuk kartu buat lanjut")}
         </p>
       </div>

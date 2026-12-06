@@ -20,7 +20,7 @@ export function ClearHistory() {
         setBusy(false);
         router.refresh();
       }}
-      className="rounded-full border border-lavender/40 px-4 py-1.5 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream disabled:opacity-40"
+      className="inline-flex min-h-11 items-center rounded-full border border-lavender/40 px-4 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream disabled:opacity-40"
     >
       {busy ? "Menghapus…" : "Hapus riwayat"}
     </button>

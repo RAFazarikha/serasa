@@ -14,53 +14,60 @@ export default function Home() {
   return (
     <main>
       <div className="overflow-hidden rounded-b-[2.5rem] bg-navy text-cream">
-        <header className="relative px-5 pb-12 pt-8">
-          <Globe className="pointer-events-none absolute -right-28 -top-16 size-[26rem] text-cream/30" />
-          <div className="relative mx-auto max-w-md">
+        <header className="relative pb-12 pt-[max(2rem,env(safe-area-inset-top))] sm:pb-16 lg:pb-20">
+          <Globe className="pointer-events-none absolute -right-28 -top-16 size-[26rem] text-cream/30 sm:-right-44 sm:-top-24 sm:size-[32rem] lg:hidden" />
+          <div className="wrap relative">
             <div className="flex items-center justify-between gap-3">
               <p className="font-serif text-2xl italic text-cream">Serasa</p>
               <AuthNav />
             </div>
-            <h1 className="mt-14 font-serif text-[2.75rem] italic leading-[1.05] text-lavender sm:text-6xl">
-              Obrolan yang bikin makin dekat.
-            </h1>
-            <p className="mt-5 max-w-sm text-base leading-relaxed text-lavender/90">
-              Pertanyaan random buat pasangan, gebetan, teman, dan keluarga. Dibuat AI, ditulis kayak orang beneran.
-            </p>
-            <a
-              href="#mulai"
-              className="mt-8 inline-block rounded-full bg-cream px-6 py-3 text-sm font-bold text-navy-700 transition hover:bg-cream-200 active:scale-[0.98]"
-            >
-              Mulai ngobrol ↓
-            </a>
-            <Link
-              href="/room"
-              className="ml-3 mt-8 inline-block rounded-full border border-cream/50 px-6 py-3 text-sm font-semibold text-cream transition hover:border-cream active:scale-[0.98]"
-            >
-              Main bareng
-            </Link>
+            <div className="lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
+              <div>
+                <h1 className="mt-14 font-serif text-[2.75rem] italic leading-[1.05] text-lavender sm:text-6xl lg:mt-16 lg:text-7xl xl:text-8xl">
+                  Obrolan yang bikin makin dekat.
+                </h1>
+                <p className="mt-5 max-w-sm text-base leading-relaxed text-lavender/90 sm:max-w-md sm:text-lg lg:max-w-lg lg:text-xl">
+                  Pertanyaan random buat pasangan, gebetan, teman, dan keluarga. Dibuat AI, ditulis kayak orang beneran.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a
+                    href="#mulai"
+                    className="inline-flex min-h-12 items-center rounded-full bg-cream px-6 text-sm font-bold text-navy-700 transition hover:bg-cream-200 active:scale-[0.98]"
+                  >
+                    Mulai ngobrol ↓
+                  </a>
+                  <Link
+                    href="/room"
+                    className="inline-flex min-h-12 items-center rounded-full border border-cream/50 px-6 text-sm font-semibold text-cream transition hover:border-cream active:scale-[0.98]"
+                  >
+                    Main bareng
+                  </Link>
+                </div>
+              </div>
+              <Globe className="pointer-events-none mx-auto hidden aspect-square w-full max-w-md text-cream/40 lg:block" />
+            </div>
           </div>
         </header>
 
         <Generator />
       </div>
 
-      <section aria-labelledby="cara-title" className="px-5 py-16">
-        <div className="mx-auto max-w-md">
-          <h2 id="cara-title" className="font-serif text-4xl italic">
+      <section aria-labelledby="cara-title" className="py-16 sm:py-20 lg:py-24">
+        <div className="wrap">
+          <h2 id="cara-title" className="font-serif text-4xl italic sm:text-5xl">
             Cara kerjanya
           </h2>
-          <ol className="mt-8 flex flex-col gap-4">
+          <ol className="mt-8 grid gap-4 sm:gap-5 lg:grid-cols-3 lg:mt-12 lg:gap-6">
             {STEPS.map((s) => (
-              <li key={s.n} className="rounded-3xl border border-line bg-lavender/40 p-6 dark:bg-navy-700">
+              <li key={s.n} className="rounded-3xl border border-line bg-lavender/40 p-6 sm:p-7 lg:p-8 dark:bg-navy-700">
                 <span className="font-serif text-2xl italic text-lavender-600 dark:text-cream">{s.n}</span>
                 <h3 className="mt-1 font-bold">{s.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{s.body}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft sm:text-base">{s.body}</p>
               </li>
             ))}
           </ol>
           <InstallPrompt />
-          <p className="mt-12 text-center text-xs text-ink-soft">Serasa · bikin obrolan serasa lebih hangat</p>
+          <p className="mt-12 pb-[env(safe-area-inset-bottom)] text-center text-xs text-ink-soft">Serasa · bikin obrolan serasa lebih hangat</p>
         </div>
       </section>
     </main>

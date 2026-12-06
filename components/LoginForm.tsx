@@ -55,7 +55,7 @@ export function LoginForm({ next, failed }: { next: string; failed: boolean }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="kamu@email.com"
-            className="w-full rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-cream placeholder:text-lavender/60 focus:border-cream"
+            className="w-full min-h-12 rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-base text-cream placeholder:text-lavender/60 focus:border-cream"
           />
         </label>
         <button
@@ -69,7 +69,7 @@ export function LoginForm({ next, failed }: { next: string; failed: boolean }) {
       <button
         type="button"
         onClick={() => void google()}
-        className="rounded-full border border-lavender/40 px-6 py-4 text-base font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.98]"
+        className="min-h-12 rounded-full border border-lavender/40 px-6 py-4 text-base font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.98]"
       >
         Masuk dengan Google
       </button>

@@ -134,15 +134,15 @@ export function Generator() {
   const isFav = !!question && favorites.some((f) => f.text === question.text);
 
   return (
-    <section id="mulai" aria-labelledby="mulai-title" className="scroll-mt-4 px-5 pb-16 pt-4">
-      <div className="mx-auto w-full max-w-md">
-        <h2 id="mulai-title" className="font-serif text-4xl italic text-lavender">
+    <section id="mulai" aria-labelledby="mulai-title" className="scroll-mt-4 pb-16 pt-4 sm:pb-20 lg:pb-24">
+      <div className="wrap">
+        <h2 id="mulai-title" className="font-serif text-4xl italic text-lavender sm:text-5xl">
           {started ? "Yuk, ngobrol." : "Mau ngobrol sama siapa?"}
         </h2>
 
         {!started ? (
           <form
-            className="mt-6 flex flex-col gap-6 animate-rise"
+            className="mt-6 grid animate-rise gap-6 sm:mt-8 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-8 lg:max-w-4xl"
             onSubmit={(e) => {
               e.preventDefault();
               start();
@@ -150,9 +150,11 @@ export function Generator() {
           >
             <ChipGroup legend="Sama siapa" name="relationship" options={RELATIONSHIP_OPTIONS} value={relationship} onChange={setRelationship} />
             <ChipGroup legend="Topiknya" name="category" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
-            <ChipGroup legend="Seberapa dalam" name="intensity" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
+            <div className="sm:col-span-2">
+              <ChipGroup legend="Seberapa dalam" name="intensity" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
+            </div>
 
-            <label className="block">
+            <label className="block sm:col-span-2">
               <span className="mb-2 block text-sm font-semibold text-lavender">
                 Lagi mood apa? <span className="font-normal text-lavender/80">(opsional)</span>
               </span>
@@ -161,24 +163,25 @@ export function Generator() {
                 onChange={(e) => setContext(e.target.value)}
                 maxLength={140}
                 placeholder="mis. lagi road trip, habis hujan-hujanan"
-                className="w-full rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-cream placeholder:text-lavender/60 focus:border-cream"
+                className="w-full min-h-12 rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-base text-cream placeholder:text-lavender/60 focus:border-cream"
               />
             </label>
 
             <button
               type="submit"
-              className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98]"
+              className="min-h-12 sm:col-span-2 lg:justify-self-start lg:px-14 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98]"
             >
               Mulai ngobrol
             </button>
           </form>
         ) : (
-          <div className="mt-6 flex flex-col gap-8">
+          <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-14">
             <QuestionCard question={question} loading={loading} animationKey={cardKey} onNext={() => void next()} />
 
+            <div className="flex flex-col gap-8 mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none lg:pt-4">
             {twist && <TwistCard twist={twist} />}
 
-            <div aria-live="polite" className="min-h-5 text-center text-sm text-lavender">
+            <div aria-live="polite" className="min-h-5 text-center text-sm text-lavender lg:text-left">
               {error ? (
                 <span role="alert" className="text-cream">
                   {error}
@@ -188,12 +191,12 @@ export function Generator() {
               ) : null}
             </div>
 
-            <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+            <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:max-w-xl lg:mx-0 lg:max-w-none">
               <button
                 type="button"
                 onClick={() => void next()}
                 disabled={loading}
-                className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
+                className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
               >
                 {loading ? "Sebentar…" : "Acak lagi"}
               </button>
@@ -208,13 +211,14 @@ export function Generator() {
                 <SecondaryButton onClick={() => setStarted(false)}>Ubah</SecondaryButton>
               </div>
             </div>
+            </div>
           </div>
         )}
 
         {favorites.length > 0 && (
-          <details className="mt-10 rounded-2xl border border-cream/20 p-4 text-lavender">
-            <summary className="cursor-pointer text-sm font-semibold">Favorit kamu ({favorites.length})</summary>
-            <ul className="mt-3 flex flex-col gap-3">
+          <details className="mt-10 rounded-2xl border border-cream/20 p-4 text-lavender sm:p-5">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Favorit kamu ({favorites.length})</summary>
+            <ul className="mt-3 grid gap-3 lg:grid-cols-2 lg:gap-x-10">
               {favorites.map((f) => (
                 <li key={f.id} className="flex items-start justify-between gap-3 text-sm text-cream">
                   <span>{f.text}</span>
@@ -222,7 +226,7 @@ export function Generator() {
                     type="button"
                     onClick={() => toggle(f)}
                     aria-label="Hapus dari favorit"
-                    className="shrink-0 rounded-full px-2 text-lavender hover:text-cream"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-lavender hover:text-cream"
                   >
                     ✕
                   </button>
@@ -246,7 +250,7 @@ function SecondaryButton({
       type="button"
       aria-pressed={pressed}
       {...props}
-      className="rounded-full border border-lavender/40 px-3 py-3 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.97] disabled:opacity-40 aria-pressed:border-cream aria-pressed:bg-cream/15 aria-pressed:text-cream"
+      className="min-h-12 rounded-full border border-lavender/40 px-3 py-3 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.97] disabled:opacity-40 aria-pressed:border-cream aria-pressed:bg-cream/15 aria-pressed:text-cream"
     >
       {children}
     </button>

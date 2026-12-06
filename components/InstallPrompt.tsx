@@ -31,7 +31,7 @@ export function InstallPrompt() {
         await event.userChoice;
         setEvent(null);
       }}
-      className="mx-auto mt-6 block rounded-full border border-line px-5 py-2 text-sm font-semibold transition hover:border-ink-soft"
+      className="mx-auto mt-6 block min-h-11 rounded-full border border-line px-5 text-sm font-semibold transition hover:border-ink-soft"
     >
       Pasang aplikasi di HP
     </button>

@@ -10,9 +10,9 @@ import { useUser } from "@/lib/use-user";
 export function AuthNav() {
   const user = useUser();
   const router = useRouter();
-  const cls = "rounded-full border border-cream/40 px-4 py-1.5 text-sm font-semibold text-cream transition hover:border-cream";
+  const cls = "inline-flex min-h-11 items-center rounded-full border border-cream/40 px-4 text-sm font-semibold text-cream transition hover:border-cream";
 
-  if (user === undefined) return <span className="h-8" aria-hidden />;
+  if (user === undefined) return <span className="h-11" aria-hidden />;
   if (!user) {
     return (
       <Link href="/masuk" className={cls}>

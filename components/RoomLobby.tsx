@@ -37,7 +37,7 @@ const INTENSITIES = [
 ] as const;
 
 const inputCls =
-  "w-full rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-cream placeholder:text-lavender/60 focus:border-cream";
+  "w-full min-h-12 rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-base text-cream placeholder:text-lavender/60 focus:border-cream";
 const ctaCls =
   "rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400";
 
@@ -81,7 +81,7 @@ export function RoomLobby() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 flex flex-col gap-6">
+    <form onSubmit={submit} className="mt-6 flex flex-col gap-6 lg:mt-0">
       <div role="tablist" aria-label="Mode room" className="grid grid-cols-2 gap-2 rounded-full border border-cream/20 p-1">
         {(["buat", "gabung"] as const).map((m) => (
           <button
@@ -90,7 +90,7 @@ export function RoomLobby() {
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className="rounded-full px-4 py-2 text-sm font-semibold text-lavender transition aria-selected:bg-cream aria-selected:text-navy-700"
+            className="min-h-11 rounded-full px-4 text-sm font-semibold text-lavender transition aria-selected:bg-cream aria-selected:text-navy-700"
           >
             {m === "buat" ? "Bikin room" : "Gabung room"}
           </button>

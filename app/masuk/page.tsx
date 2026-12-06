@@ -13,16 +13,22 @@ export default async function Masuk({ searchParams }: { searchParams: Promise<{ 
   if (await currentUser()) redirect(target);
 
   return (
-    <main className="min-h-dvh bg-navy px-5 pb-16 pt-8 text-cream">
-      <div className="mx-auto max-w-md">
+    <main className="page-y min-h-dvh bg-navy text-cream">
+      <div className="wrap">
         <Link href="/" className="font-serif text-2xl italic text-cream">
           Serasa
         </Link>
-        <h1 className="mt-14 font-serif text-5xl italic text-lavender">Masuk.</h1>
-        <p className="mt-4 text-lavender/90">
-          Simpan favorit dan riwayat pertanyaan supaya ada di semua perangkat. Nggak perlu password.
-        </p>
-        <LoginForm next={target} failed={error === "1"} />
+        <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-20 lg:pt-16">
+          <div>
+            <h1 className="mt-14 font-serif text-5xl italic text-lavender sm:text-6xl lg:mt-0 lg:text-7xl">Masuk.</h1>
+            <p className="mt-4 max-w-lg text-lavender/90 sm:text-lg">
+              Simpan favorit dan riwayat pertanyaan supaya ada di semua perangkat. Nggak perlu password.
+            </p>
+          </div>
+          <div className="lg:max-w-md">
+            <LoginForm next={target} failed={error === "1"} />
+          </div>
+        </div>
       </div>
     </main>
   );

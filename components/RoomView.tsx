@@ -148,8 +148,8 @@ export function RoomView({ code }: { code: string }) {
   }
 
   const shell = (children: React.ReactNode) => (
-    <main className="min-h-dvh overflow-hidden bg-navy px-5 pb-16 pt-8 text-cream">
-      <div className="mx-auto max-w-md">
+    <main className="page-y min-h-dvh overflow-hidden bg-navy text-cream">
+      <div className="wrap">
         <Link href="/room" className="font-serif text-2xl italic text-cream">
           Serasa
         </Link>
@@ -162,7 +162,7 @@ export function RoomView({ code }: { code: string }) {
     return shell(
       <div className="mt-16">
         <h1 className="font-serif text-4xl italic text-lavender">Yah, {fatal.toLowerCase()}</h1>
-        <Link href="/room" className="mt-8 inline-block rounded-full bg-cream px-6 py-3 text-sm font-bold text-navy-700">
+        <Link href="/room" className="mt-8 inline-flex min-h-12 items-center rounded-full bg-cream px-6 text-sm font-bold text-navy-700">
           Balik ke lobi
         </Link>
       </div>,
@@ -172,18 +172,19 @@ export function RoomView({ code }: { code: string }) {
   if (!session || !me) return shell(<JoinHere code={code} />);
 
   return shell(
-    <>
-      <div className="mt-8 flex items-end justify-between gap-4">
+    <div className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+      <div className="mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none lg:col-start-2 lg:row-start-1">
+      <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-lavender">Kode room</p>
-          <p className="font-serif text-6xl italic leading-none tracking-[0.15em] text-cream" aria-label={`Kode ${code.split("").join(" ")}`}>
+          <p className="font-serif text-6xl italic leading-none tracking-[0.15em] text-cream sm:text-7xl" aria-label={`Kode ${code.split("").join(" ")}`}>
             {code}
           </p>
         </div>
         <button
           type="button"
           onClick={() => void copyLink()}
-          className="rounded-full border border-lavender/40 px-4 py-2 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream"
+          className="min-h-11 shrink-0 rounded-full border border-lavender/40 px-4 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream"
         >
           {copied ? "Tersalin ✓" : "Salin link"}
         </button>
@@ -202,8 +203,9 @@ export function RoomView({ code }: { code: string }) {
           </li>
         ))}
       </ul>
+      </div>
 
-      <div className="mt-8">
+      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <QuestionCard
           question={state.question}
           loading={busy}
@@ -224,18 +226,19 @@ export function RoomView({ code }: { code: string }) {
                 : `Giliran ${turnName ?? "…"} menjawab`
           }
         />
-      </div>
 
       {(() => {
         const twist = state.question ? roomTwist(code, state.questionCount) : null;
         return twist ? (
-          <div key={state.questionCount} className="mt-5">
+          <div key={state.questionCount} className="mx-auto mt-5 max-w-md sm:max-w-xl lg:max-w-none">
             <TwistCard twist={twist} />
           </div>
         ) : null;
       })()}
+      </div>
 
-      <div aria-live="polite" className="mt-6 min-h-5 text-center text-sm">
+      <div className="mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none lg:col-start-2 lg:row-start-2">
+      <div aria-live="polite" className="min-h-5 text-center text-sm">
         {error && (
           <span role="alert" className="text-cream">
             {error}
@@ -261,7 +264,7 @@ export function RoomView({ code }: { code: string }) {
               type="button"
               onClick={() => void advance("next")}
               disabled={busy}
-              className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
+              className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
             >
               {busy ? "Sebentar…" : "Mulai ngobrol"}
             </button>
@@ -272,7 +275,7 @@ export function RoomView({ code }: { code: string }) {
               type="button"
               onClick={() => void advance("next")}
               disabled={!canAct || busy}
-              className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/40 disabled:text-navy-400"
+              className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/40 disabled:text-navy-400"
             >
               Selesai, lanjut
             </button>
@@ -280,14 +283,14 @@ export function RoomView({ code }: { code: string }) {
               type="button"
               onClick={() => void advance("skip")}
               disabled={!canAct || busy}
-              className="rounded-full border border-lavender/40 px-6 py-4 text-base font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.98] disabled:opacity-40"
+              className="min-h-12 rounded-full border border-lavender/40 px-6 py-4 text-base font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.98] disabled:opacity-40"
             >
               Skip
             </button>
           </div>
         )}
 
-        <div role="group" aria-label="Reaksi" className="mt-3 flex justify-between gap-2">
+        <div role="group" aria-label="Reaksi" className="mt-3 flex justify-between gap-2 sm:gap-3">
           {REACTION_EMOJIS.map((e) => (
             <button
               key={e}
@@ -302,6 +305,8 @@ export function RoomView({ code }: { code: string }) {
         </div>
       </div>
 
+      </div>
+
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-24 h-0">
         {floating.map((f) => (
           <span key={f.id} style={{ left: `${f.left}%` }} className="animate-float-up absolute text-4xl">
@@ -309,7 +314,7 @@ export function RoomView({ code }: { code: string }) {
           </span>
         ))}
       </div>
-    </>,
+    </div>,
   );
 }
 
@@ -337,8 +342,8 @@ function JoinHere({ code }: { code: string }) {
   }
 
   return (
-    <form onSubmit={join} className="mt-12 flex flex-col gap-5">
-      <h1 className="font-serif text-4xl italic text-lavender">Gabung room {code}</h1>
+    <form onSubmit={join} className="mt-12 flex max-w-md flex-col gap-5">
+      <h1 className="font-serif text-4xl italic text-lavender sm:text-5xl">Gabung room {code}</h1>
       <label className="block">
         <span className="mb-2 block text-sm font-semibold text-lavender">Nama kamu</span>
         <input
@@ -347,7 +352,7 @@ function JoinHere({ code }: { code: string }) {
           required
           maxLength={24}
           autoComplete="nickname"
-          className="w-full rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-cream placeholder:text-lavender/60 focus:border-cream"
+          className="w-full min-h-12 rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-base text-cream placeholder:text-lavender/60 focus:border-cream"
         />
       </label>
       {error && (
@@ -358,7 +363,7 @@ function JoinHere({ code }: { code: string }) {
       <button
         type="submit"
         disabled={busy || !name.trim()}
-        className="rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 disabled:bg-cream-100/60 disabled:text-navy-400"
+        className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 disabled:bg-cream-100/60 disabled:text-navy-400"
       >
         {busy ? "Sebentar…" : "Gabung"}
       </button>
@@ -386,7 +391,7 @@ function JodohPanel({
   const [draft, setDraft] = useState("");
   const answered = state.answeredIds.includes(meId);
   const btn =
-    "rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/40 disabled:text-navy-400";
+    "min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/40 disabled:text-navy-400";
 
   if (state.revealed && state.answers) {
     return (
@@ -430,7 +435,7 @@ function JodohPanel({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={80}
-              className="w-full rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-cream placeholder:text-lavender/60 focus:border-cream"
+              className="w-full min-h-12 rounded-2xl border border-cream/30 bg-navy-600 px-4 py-3 text-base text-cream placeholder:text-lavender/60 focus:border-cream"
             />
           </label>
           <button type="submit" disabled={busy || !draft.trim()} className={btn}>
@@ -446,7 +451,7 @@ function JodohPanel({
           type="button"
           onClick={onReveal}
           disabled={busy || state.answeredIds.length === 0}
-          className="rounded-full border border-lavender/40 px-6 py-3 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream disabled:opacity-40"
+          className="min-h-11 rounded-full border border-lavender/40 px-6 py-3 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream disabled:opacity-40"
         >
           Buka sekarang
         </button>
