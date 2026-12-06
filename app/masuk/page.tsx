@@ -7,9 +7,9 @@ import { currentUser, safeNext } from "@/lib/auth";
 export const metadata: Metadata = { title: "Masuk · Serasa" };
 export const dynamic = "force-dynamic";
 
-export default async function Masuk({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+export default async function Masuk({ searchParams }: { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> }) {
   const { next, error } = await searchParams;
-  const target = safeNext(next);
+  const target = safeNext(Array.isArray(next) ? next[0] : next);
   if (await currentUser()) redirect(target);
 
   return (

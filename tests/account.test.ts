@@ -97,6 +97,7 @@ test("anon tidak bisa membaca favorit maupun riwayat", async () => {
 test("safeNext hanya menerima path internal", () => {
   assert.equal(safeNext("/riwayat"), "/riwayat");
   assert.equal(safeNext("/room/ABCD?x=1"), "/room/ABCD?x=1");
+  assert.equal(safeNext(["/a", "/b"]), "/riwayat", "next berulang (array) tidak boleh crash");
   for (const bad of ["//evil.com", "https://evil.com", "javascript:alert(1)", "/\\evil.com", "/\t/evil.com", "/.//evil.com", "/..//evil.com", "/%2e//evil.com", "/a/..//evil.com", "/\n/evil.com", "/\r/evil.com", "", null, undefined]) {
     assert.equal(safeNext(bad), "/riwayat", String(bad));
   }

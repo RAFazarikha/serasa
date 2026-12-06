@@ -9,8 +9,8 @@ export async function currentUser(): Promise<User | null> {
 }
 
 /** Hanya path internal yang boleh jadi tujuan redirect setelah login (cegah open redirect). */
-export function safeNext(value: string | null | undefined, fallback = "/riwayat"): string {
-  if (!value || !value.startsWith("/") || /[\x00-\x1f\\]/.test(value)) return fallback;
+export function safeNext(value: unknown, fallback = "/riwayat"): string {
+  if (typeof value !== "string" || !value.startsWith("/") || /[\x00-\x1f\\]/.test(value)) return fallback;
   try {
     const base = "http://internal.invalid";
     const u = new URL(value, base); // validasi hasil parse: parser URL membuang tab/newline
@@ -32,5 +32,7 @@ export function originOf(request: Request): string {
   const url = new URL(request.url);
   const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  return host && (proto === "https" || proto === "http") ? `${proto}://${host}` : url.origin;
+  // host dari header hanya diterima kalau berbentuk hostname[:port] biasa; selain itu pakai origin request
+  const validHost = host && /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(host);
+  return validHost && (proto === "https" || proto === "http") ? `${proto}://${host}` : url.origin;
 }

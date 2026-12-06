@@ -27,9 +27,15 @@ Isi semua nilainya. `.env*` (kecuali `.env.example`) sudah di-ignore git. `SUPAB
 ### 4. Seed
 ```bash
 pnpm install
-pnpm seed
+pnpm seed                                   # data/seed/questions.json (batch 1), upsert
+pnpm seed data/seed/questions-batch-2.json  # batch tambahan, hanya menambah
 ```
-Script memvalidasi `data/seed/questions.json` (zod), membuat embedding, lalu upsert ke tabel `questions`. Aman dijalankan ulang.
+- **Struktur file batch:** array JSON berisi `text` (10–300 karakter), `relationship`, `category`, `intensity` (1–5), `tags`. Tiap batch satu file di `data/seed/`; `questions.json` adalah batch 1 dan tidak diubah. Skema ada di `lib/schema.ts` (`seedFileSchema`); entri yang tidak valid menghentikan script dengan daftar kesalahan, tidak diperbaiki diam-diam.
+- **Tanpa argumen:** perilaku lama. Validasi, buat embedding, upsert (teks sama di-update).
+- **Dengan file:** mode tambah. Entri yang teksnya sudah ada di tabel (dinormalisasi: huruf kecil, tanpa tanda baca) atau yang embedding-nya terlalu mirip dengan bank (`DEDUPE_THRESHOLD`, sama seperti pipeline generate) dilewati dan dicetak di akhir. Idempotent: dijalankan dua kali, kedua kalinya 0 baris baru.
+- **Rate limit embedding:** diproses per 10 pertanyaan dengan jeda 1,5 detik, retry dengan backoff untuk 429/5xx. Kalau terhenti, jalankan perintah yang sama lagi; yang sudah masuk dilewati.
+- **Tambah batch baru:** buat `data/seed/questions-batch-N.json` dengan skema yang sama, lalu `pnpm seed data/seed/questions-batch-N.json` (`pnpm seed:local ...` untuk database lokal).
+- Tanpa `GEMINI_API_KEY`, baris masuk tanpa embedding dan tanpa cek cosine (hanya untuk testing lokal). Jalankan ulang dengan key untuk produksi; baris lama tanpa embedding tidak otomatis diisi di mode tambah, gunakan `pnpm seed` (batch 1) atau hapus barisnya lalu impor ulang.
 
 ### 5. Jalankan
 ```bash
@@ -57,6 +63,7 @@ Masuk lewat **magic link email** atau **Google**; tanpa akun semua fitur tetap j
   1. *URL Configuration*: `Site URL` = URL aplikasi, tambahkan `https://DOMAIN-KAMU/auth/callback` (dan `http://localhost:3000/auth/callback`) ke *Redirect URLs*.
   2. *Providers → Email*: aktif (magic link). Free tier SMTP bawaan Supabase dibatasi beberapa email/jam; pasang SMTP sendiri kalau mau lebih.
   3. *Providers → Google*: buat OAuth client di Google Cloud Console (redirect URI = `https://<project>.supabase.co/auth/v1/callback`), isi Client ID/Secret di Supabase.
+- Produksi: isi `NEXT_PUBLIC_SITE_URL` (mengunci origin redirect auth) dan pakai Redirect URL yang sempit, mis. `https://DOMAIN/auth/callback**`. Jangan pakai wildcard host/subdomain (mis. `https://*.vercel.app/**`), karena membuka open redirect lewat endpoint verifikasi Supabase.
 - Lokal: `supabase/config.jsonc` sudah memuat redirect URL `localhost:3000`. Email lokal tidak dikirim (Mailpit dimatikan), jadi tes memakai user yang dibuat lewat Admin API.
 
 ## Room real-time (Fase 2)
