@@ -26,14 +26,22 @@ wait_healthy() {
   return 1
 }
 
-# ID image yang sedang jalan; jadi titik rollback hanya kalau build menghasilkan image berbeda.
+# Image yang sedang jalan. Dipegang lewat tag sementara, bukan lewat ID: setelah build memindahkan
+# tag :latest, image lama bisa hilang dari daftar (docker containerd) sehingga `docker tag <ID>` gagal.
 OLD_ID=$(docker image inspect -f '{{.Id}}' "$IMAGE:latest" 2>/dev/null || true)
+if [ -n "$OLD_ID" ]; then
+  docker tag "$IMAGE:latest" "$IMAGE:pre-build"
+fi
 
 $DC build
 
+# Jadi titik rollback hanya kalau build menghasilkan image berbeda.
 NEW_ID=$(docker image inspect -f '{{.Id}}' "$IMAGE:latest")
-if [ -n "$OLD_ID" ] && [ "$OLD_ID" != "$NEW_ID" ]; then
-  docker tag "$OLD_ID" "$IMAGE:previous"
+if [ -n "$OLD_ID" ]; then
+  if [ "$OLD_ID" != "$NEW_ID" ]; then
+    docker tag "$IMAGE:pre-build" "$IMAGE:previous"
+  fi
+  docker rmi "$IMAGE:pre-build" >/dev/null
 fi
 
 $DC up -d
