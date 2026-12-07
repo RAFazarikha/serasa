@@ -24,7 +24,8 @@ export async function geminiGenerate(req: GenerateRequest): Promise<string> {
         thinkingConfig: { thinkingBudget: 0 },
       },
     }),
-    signal: AbortSignal.timeout(15_000),
+    // Produksi pernah butuh ~12 dtk untuk satu panggilan pendek; 15 dtk terlalu mepet.
+    signal: AbortSignal.timeout(25_000),
   });
   if (!res.ok) throw new LLMError(`Gemini ${res.status}`, "gemini", res.status);
 
