@@ -28,6 +28,12 @@ let cached: Env | undefined;
 
 /** Env server-side, divalidasi sekali dan baru dibaca saat dipakai (bukan saat build). */
 export function env(): Env {
-  cached ??= envSchema.parse(process.env);
+  // NEXT_PUBLIC_* harus ditulis sebagai `process.env.NAMA` literal agar Next meng-inline-nya saat build.
+  // `parse(process.env)` saja tidak: di produksi variabel itu tidak ada di runtime container (hanya build arg).
+  cached ??= envSchema.parse({
+    ...process.env,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
   return cached;
 }
