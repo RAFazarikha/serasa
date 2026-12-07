@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RoomLobby } from "@/components/RoomLobby";
 
-export const metadata: Metadata = { title: "Room — Serasa" };
+export const metadata: Metadata = { title: "Room" };
 
 export default function RoomPage() {
   return (

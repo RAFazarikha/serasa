@@ -60,10 +60,10 @@ Masuk lewat **magic link email** atau **Google**; tanpa akun semua fitur tetap j
 - Favorit disinkronkan ke tabel `favorites` dan riwayat ke `history`; keduanya dilindungi RLS (`user_id = auth.uid()`). Saat pertama masuk, favorit lokal digabung ke akun. Saat keluar, favorit lokal dibersihkan dari perangkat. Halaman `/riwayat` menampilkan favorit + riwayat dan tombol hapus riwayat.
 - Sesi disegarkan di `proxy.ts` (Next 16 mengganti `middleware` dengan `proxy`); callback magic link/OAuth di `/auth/callback` (PKCE), tujuan redirect divalidasi (`safeNext`).
 - **Setup di dashboard Supabase** (Authentication):
-  1. *URL Configuration*: `Site URL` = URL aplikasi, tambahkan `https://DOMAIN-KAMU/auth/callback` (dan `http://localhost:3000/auth/callback`) ke *Redirect URLs*.
+  1. *URL Configuration*: `Site URL` = `https://serasa-kita.my.id`. *Redirect URLs*: `https://serasa-kita.my.id/auth/callback` dan `http://localhost:3000/auth/callback`. Pola `https://serasa-kita.my.id/**` dan `http://localhost:3000/**` juga bekerja (host tetap, jadi aman), tapi yang sempit lebih disarankan.
   2. *Providers → Email*: aktif (magic link). Free tier SMTP bawaan Supabase dibatasi beberapa email/jam; pasang SMTP sendiri kalau mau lebih.
   3. *Providers → Google*: buat OAuth client di Google Cloud Console (redirect URI = `https://<project>.supabase.co/auth/v1/callback`), isi Client ID/Secret di Supabase.
-- Produksi: isi `NEXT_PUBLIC_SITE_URL` (mengunci origin redirect auth) dan pakai Redirect URL yang sempit, mis. `https://DOMAIN/auth/callback**`. Jangan pakai wildcard host/subdomain (mis. `https://*.vercel.app/**`), karena membuka open redirect lewat endpoint verifikasi Supabase.
+- Produksi: isi `NEXT_PUBLIC_SITE_URL` (mengunci origin redirect auth) dan pakai Redirect URL yang sempit, yaitu `https://serasa-kita.my.id/auth/callback`. Jangan pakai wildcard host/subdomain (mis. `https://*.vercel.app/**`), karena membuka open redirect lewat endpoint verifikasi Supabase.
 - Lokal: `supabase/config.jsonc` sudah memuat redirect URL `localhost:3000`. Email lokal tidak dikirim (Mailpit dimatikan), jadi tes memakai user yang dibuat lewat Admin API.
 
 ## Room real-time (Fase 2)
@@ -95,11 +95,14 @@ Selain instruksi di prompt, `lib/safety.ts` menyaring teks: keluaran LLM (ditola
 - Ikon PNG 192/512/maskable + apple-touch-icon (`public/icons/`), manifest dengan shortcut, halaman `/offline`, tombol *Pasang aplikasi*. Service worker hanya menyimpan halaman publik (`/`, `/room`); `/api`, `/auth`, `/riwayat`, dan `/masuk` tidak pernah di-cache.
 - `GET /api/cron` (header `Authorization: Bearer $CRON_SECRET`) memanggil database (menjaga Supabase free tier tidak di-pause) dan menghapus room kedaluwarsa. Tanpa `CRON_SECRET` endpoint nonaktif (503). Jadwal: `.github/workflows/keepalive.yml` (tiap 2 hari), atau cron Coolify. Isi secrets repo `APP_URL` dan `CRON_SECRET`.
 
-## Deploy ke Coolify
-1. Push repo ke Git, di Coolify buat **Application** dengan build pack **Dockerfile**.
-2. Port: `3000`.
-3. Isi semua variabel dari `.env.example` di **Environment Variables**. Tandai `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` juga sebagai **Build Variable** (nilainya di-inline saat build).
-4. Deploy. Image memakai output `standalone`.
+## Deploy ke Coolify (domain `serasa-kita.my.id`)
+1. **DNS**: buat A record `serasa-kita.my.id` (domain utama saja; `www` tidak dipakai, jadi tidak perlu DNS atau sertifikatnya) ke IP VPS. Tunggu propagasi.
+2. Push repo ke Git, di Coolify buat **Application** dengan build pack **Dockerfile**. Port: `3000`.
+3. **Domain**: isi `https://serasa-kita.my.id` di kolom Domains. Coolify (Traefik) menerbitkan sertifikat HTTPS Let's Encrypt otomatis setelah DNS mengarah.
+4. **Environment Variables** (dari `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL=https://serasa-kita.my.id`, serta variabel model/limit bila ingin mengubah bawaan.
+5. **Build Variable / Build Argument**: nilai `NEXT_PUBLIC_*` di-inline Next.js saat `pnpm build`, jadi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `NEXT_PUBLIC_SITE_URL` wajib ditandai *Build Variable* (di `Dockerfile` sudah ada `ARG`-nya). Tanpa itu, metadata/sitemap memakai `http://localhost:3000`.
+6. Terapkan migrasi database (sampai `0007`) sebelum atau bersamaan dengan deploy, lalu **Deploy**. Image memakai output `standalone`.
+7. Setelah live, cek `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, dan `/opengraph-image`.
 
 Pasang di balik proxy Coolify (Traefik) supaya `x-forwarded-for` terisi dan rate limit per IP berjalan benar.
 

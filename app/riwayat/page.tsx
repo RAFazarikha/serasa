@@ -5,7 +5,7 @@ import { ClearHistory } from "@/components/ClearHistory";
 import { currentUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Riwayat · Serasa" };
+export const metadata: Metadata = { title: "Riwayat", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function Riwayat() {

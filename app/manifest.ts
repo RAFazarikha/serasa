@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { site } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Serasa",
-    short_name: "Serasa",
-    description: "Pertanyaan obrolan random buat pasangan, gebetan, teman, dan keluarga.",
+    name: site.name,
+    short_name: site.name,
+    description: site.description,
     lang: "id",
     dir: "ltr",
     start_url: "/",

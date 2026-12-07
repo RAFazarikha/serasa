@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
 import { currentUser, safeNext } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Masuk · Serasa" };
+export const metadata: Metadata = { title: "Masuk", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function Masuk({ searchParams }: { searchParams: Promise<{ next?: string | string[]; error?: string | string[] }> }) {

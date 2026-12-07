@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -18,12 +19,22 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Serasa — pertanyaan obrolan buat yang tersayang",
-  description:
-    "Generator pertanyaan obrolan random buat pasangan, gebetan, teman, dan keluarga. Dibuat AI, ditulis santai ala Gen Z.",
-  applicationName: "Serasa",
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} — ${site.tagline}`, template: `%s | ${site.name}` },
+  description: site.description,
+  applicationName: site.name,
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    url: "./",
+    locale: site.locale,
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+  },
+  twitter: { card: "summary_large_image", title: `${site.name} — ${site.tagline}`, description: site.description },
   icons: { apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Serasa", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

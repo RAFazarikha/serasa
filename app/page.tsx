@@ -3,6 +3,8 @@ import { AuthNav } from "@/components/AuthNav";
 import { Generator } from "@/components/Generator";
 import { Globe } from "@/components/Globe";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { Wordmark } from "@/components/wordmark";
+import { site } from "@/lib/site";
 
 const STEPS = [
   { n: "01", title: "Pilih suasananya", body: "Sama siapa, topiknya apa, seberapa dalam. Kamu yang atur." },
@@ -18,16 +20,16 @@ export default function Home() {
           <Globe className="pointer-events-none absolute -right-28 -top-16 size-[26rem] text-cream/25 sm:-right-80 sm:-top-44 sm:size-[26rem] sm:text-cream/15 lg:hidden" />
           <div className="page-wrap relative">
             <div className="flex items-center justify-between gap-3">
-              <p className="font-serif text-2xl italic text-cream">Serasa</p>
+              <Wordmark className="text-cream" />
               <AuthNav />
             </div>
             <div className="lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
               <div>
                 <h1 className="mt-14 font-serif text-[2.75rem] italic leading-[1.05] text-lavender sm:text-6xl lg:mt-16 lg:text-7xl xl:text-8xl">
-                  Obrolan yang bikin makin dekat.
+                  Serasa kita ngobrol.
                 </h1>
                 <p className="mt-5 max-w-sm text-base leading-relaxed text-lavender/90 sm:max-w-md sm:text-lg lg:max-w-lg lg:text-xl">
-                  Pertanyaan random buat pasangan, gebetan, teman, dan keluarga. Dibuat AI, ditulis kayak orang beneran.
+                  {site.tagline}. Pertanyaan random buat pasangan, gebetan, teman, dan keluarga, dibuat AI dan ditulis kayak orang beneran.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a
@@ -67,7 +69,12 @@ export default function Home() {
             ))}
           </ol>
           <InstallPrompt />
-          <p className="mt-12 pb-[env(safe-area-inset-bottom)] text-center text-xs text-ink-soft">Serasa · bikin obrolan serasa lebih hangat</p>
+          <footer className="mt-12 flex flex-col items-center gap-1 pb-[env(safe-area-inset-bottom)] text-xs text-ink-soft">
+            <Wordmark size="text-xl" className="text-navy dark:text-cream" />
+            <p>
+              {site.displayHost} · © {new Date().getFullYear()}
+            </p>
+          </footer>
         </div>
       </section>
     </main>
