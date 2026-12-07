@@ -1,0 +1,29 @@
+name: serasa
+
+services:
+  serasa:
+    image: serasa:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Nilai publik di-inline Next.js saat build; wajib ada saat `compose build`.
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?isi NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?isi NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?isi NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    container_name: serasa
+    restart: unless-stopped
+    # Hanya loopback: publik lewat nginx. Port 3101 (kha-porto memakai 3000).
+    # JANGAN ubah ke "3101:3000"/0.0.0.0: port yang dipublish melewati firewall dan
+    # X-Forwarded-For (dasar rate limit per IP) bisa dipalsukan langsung.
+    ports:
+      - "127.0.0.1:3101:3000"
+    # Secret server-only dibaca saat runtime, tidak pernah masuk image.
+    env_file:
+      - .env.production
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

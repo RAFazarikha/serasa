@@ -71,7 +71,7 @@ Masuk lewat **magic link email** atau **Google**; tanpa akun semua fitur tetap j
 - Host menekan **Mulai ngobrol**; semua anggota menerima pertanyaan yang sama. **Selesai, lanjut** memindahkan giliran bergantian, **Skip** mengganti pertanyaan tanpa memindahkan giliran. Hanya yang sedang giliran (atau host) yang boleh. Semua anggota bisa kirim reaksi emoji.
 - Arsitektur: state room disimpan di tabel `rooms`/`room_members` yang hanya bisa diakses server (RLS aktif tanpa policy, jadi tertutup untuk anon). Setelah tiap perubahan, server menyiarkan state publik lewat Supabase Realtime Broadcast (`room:<KODE>`), tanpa token. Klien subscribe dengan anon key dan mengambil ulang state tiap kali (re)connect. Perubahan memakai optimistic locking (`version`) sehingga dua klik bersamaan tidak saling menimpa.
 - Channel `room:<KODE>` bersifat **private**: policy di `realtime.messages` (migration `0003`) hanya mengizinkan anon *menerima*; tanpa policy insert, jadi siaran palsu dari klien ditolak dan hanya server yang bisa menyiarkan (diuji di `tests/rooms.test.ts`). Gabung room lewat RPC atomik `join_room` (kunci baris room, batas 8 anggota tanpa race).
-- Batasan yang diketahui: kode 6 huruf (~300 juta kombinasi) adalah satu-satunya rahasia room; rate limit per IP dan per room (in-memory + penyimpan bersama Postgres via `rate_hit`, migration `0007`) mempersulit enumerasi. Kode lama 4 huruf yang masih hidup tetap bisa dipakai sampai kedaluwarsa (12 jam). Teks AI belum disaring sebelum masuk bank bersama (Fase 4). Pastikan port 3000 tidak terbuka publik, hanya Traefik.
+- Batasan yang diketahui: kode 6 huruf (~300 juta kombinasi) adalah satu-satunya rahasia room; rate limit per IP dan per room (in-memory + penyimpan bersama Postgres via `rate_hit`, migration `0007`) mempersulit enumerasi. Kode lama 4 huruf yang masih hidup tetap bisa dipakai sampai kedaluwarsa (12 jam). Teks AI belum disaring sebelum masuk bank bersama (Fase 4). Pastikan port 3000 tidak terbuka publik, hanya nginx (loopback, port 3101).
 - **Mode Jodoh** (pilih saat bikin room): semua anggota menjawab pertanyaan secara rahasia (maks 80 karakter), jawaban baru terlihat saat semua sudah menjawab atau host menekan *Buka sekarang*. Jawaban disimpan di server (`answer_room`, atomik, terikat ke `questionId` sehingga jawaban basi ditolak). Siaran Realtime tidak pernah memuat jawaban; anggota mengambilnya lewat `GET /api/rooms/<KODE>` dengan header `x-member-token`. Hanya host yang lanjut ke pertanyaan berikutnya.
 - **Kartu twist**: tantangan kecil (jawab sambil berbisik, dll.) muncul tiap pertanyaan ke-4 di room (dipilih deterministik dari kode room + nomor pertanyaan, jadi semua anggota melihat kartu sama), dan lewat tombol *Kartu twist* di mode solo.
 - Identitas anggota = token acak per anggota yang disimpan di `localStorage` perangkat. Belum ada akun (Fase 3).
@@ -93,18 +93,81 @@ Selain instruksi di prompt, `lib/safety.ts` menyaring teks: keluaran LLM (ditola
 
 ## PWA & cron (Fase 4)
 - Ikon PNG 192/512/maskable + apple-touch-icon (`public/icons/`), manifest dengan shortcut, halaman `/offline`, tombol *Pasang aplikasi*. Service worker hanya menyimpan halaman publik (`/`, `/room`); `/api`, `/auth`, `/riwayat`, dan `/masuk` tidak pernah di-cache.
-- `GET /api/cron` (header `Authorization: Bearer $CRON_SECRET`) memanggil database (menjaga Supabase free tier tidak di-pause) dan menghapus room kedaluwarsa. Tanpa `CRON_SECRET` endpoint nonaktif (503). Jadwal: `.github/workflows/keepalive.yml` (tiap 2 hari), atau cron Coolify. Isi secrets repo `APP_URL` dan `CRON_SECRET`.
+- `GET /api/cron` (header `Authorization: Bearer $CRON_SECRET`) memanggil database (menjaga Supabase free tier tidak di-pause) dan menghapus room kedaluwarsa. Tanpa `CRON_SECRET` endpoint nonaktif (503). Jadwal: `.github/workflows/keepalive.yml` (tiap 2 hari), atau cron server. Isi secrets repo `APP_URL` dan `CRON_SECRET`.
 
-## Deploy ke Coolify (domain `serasa-kita.my.id`)
-1. **DNS**: buat A record `serasa-kita.my.id` (domain utama saja; `www` tidak dipakai, jadi tidak perlu DNS atau sertifikatnya) ke IP VPS. Tunggu propagasi.
-2. Push repo ke Git, di Coolify buat **Application** dengan build pack **Dockerfile**. Port: `3000`.
-3. **Domain**: isi `https://serasa-kita.my.id` di kolom Domains. Coolify (Traefik) menerbitkan sertifikat HTTPS Let's Encrypt otomatis setelah DNS mengarah.
-4. **Environment Variables** (dari `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL=https://serasa-kita.my.id`, serta variabel model/limit bila ingin mengubah bawaan.
-5. **Build Variable / Build Argument**: nilai `NEXT_PUBLIC_*` di-inline Next.js saat `pnpm build`, jadi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `NEXT_PUBLIC_SITE_URL` wajib ditandai *Build Variable* (di `Dockerfile` sudah ada `ARG`-nya). Tanpa itu, metadata/sitemap memakai `http://localhost:3000`.
-6. Terapkan migrasi database (sampai `0007`) sebelum atau bersamaan dengan deploy, lalu **Deploy**. Image memakai output `standalone`.
-7. Setelah live, cek `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, dan `/opengraph-image`.
+## CI/CD & Deploy (domain `serasa-kita.my.id`)
 
-Pasang di balik proxy Coolify (Traefik) supaya `x-forwarded-for` terisi dan rate limit per IP berjalan benar.
+Pola yang sama dengan `kha-porto`: GitHub Actions masuk ke server lewat SSH (`appleboy/ssh-action`), `git pull`, build image **di server**, lalu `docker compose up -d`. Bedanya: ada workflow CI, health check, rollback, dan secret server-only tidak melewati GitHub.
+
+```
+push ke main
+   ├─ ci.yml      pnpm install → lint → typecheck → build
+   └─ deploy.yml  SSH ke server
+                    └─ git pull --ff-only
+                    └─ deploy/deploy.sh
+                         ├─ tag image lama sebagai serasa:previous
+                         ├─ docker compose build   (NEXT_PUBLIC_* sebagai build arg)
+                         ├─ docker compose up -d   (secret dari .env.production)
+                         ├─ tunggu health check /api/health
+                         │    └─ gagal → rollback otomatis ke serasa:previous
+                         └─ docker image prune -f
+nginx (443, certbot) ──► 127.0.0.1:3101 ──► container serasa (port 3000) ──► live
+```
+
+`deploy.yml` tidak menunggu `ci.yml` (sama seperti `kha-porto`). Kalau mau deploy hanya setelah CI hijau, aktifkan *branch protection* dengan status check `check` pada PR.
+
+### GitHub Secrets dan Variables (repo Serasa)
+
+Secrets (buat di environment `production`: Settings → Environments → New environment, batasi *Deployment branches* ke `main`; secret repo biasa juga terbaca, tapi environment lebih aman):
+
+| Nama | Fungsi | Status |
+|---|---|---|
+| `VM_HOST` | alamat server | sama dengan kha-porto (buat ulang di repo ini) |
+| `VM_USERNAME` | user SSH | sama dengan kha-porto |
+| `VM_SSH_KEY` | private key SSH | sama dengan kha-porto |
+| `VM_PORT` | port SSH | sama dengan kha-porto |
+| `SERASA_PROJECT_PATH` | folder aplikasi di server (mis. `/home/<user>/serasa`) | baru (di kha-porto namanya `PROJECT_PATH`) |
+| `APP_URL` | `https://serasa-kita.my.id`, dipakai `keepalive.yml` | baru |
+| `CRON_SECRET` | sama dengan `CRON_SECRET` di `.env.production`, dipakai `keepalive.yml` | baru |
+
+Variables (Settings → Secrets and variables → Actions → Variables). Nilainya publik karena ikut ter-inline ke bundle browser:
+
+| Nama | Isi |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://serasa-kita.my.id` |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon/publishable key |
+
+Secret server-only (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `CRON_SECRET`, dst.) **tidak** dibuat di GitHub. Isinya hanya di `.env.production` di server.
+
+### Setup satu kali di server
+
+1. **User deploy dan SSH key**: pakai user dan key yang sama dengan kha-porto, atau buat pasangan baru (`ssh-keygen -t ed25519`), taruh public key di `~/.ssh/authorized_keys` user itu, dan private key-nya ke secret `VM_SSH_KEY`. User harus ada di grup `docker`.
+2. **Folder aplikasi**: `git clone <url-repo> <folder>` (pakai deploy key read-only atau akses yang sama dengan kha-porto), lalu isi `SERASA_PROJECT_PATH` dengan path itu.
+3. **`.env.production`**: `cp deploy/env.production.example .env.production`, isi nilainya, `chmod 600 .env.production`. Jangan di-commit.
+4. **Docker**: Docker Engine dengan plugin Compose (`docker compose version`). Image dibangun di server, pastikan RAM cukup (swap membantu).
+5. **DNS**: A record `serasa-kita.my.id` **dan** `www.serasa-kita.my.id` ke IP server.
+6. **nginx**:
+   ```bash
+   sudo cp deploy/nginx/serasa-kita.my.id.conf /etc/nginx/sites-available/
+   sudo ln -s /etc/nginx/sites-available/serasa-kita.my.id.conf /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+7. **certbot** (setelah DNS menyebar):
+   ```bash
+   sudo certbot --nginx -d serasa-kita.my.id -d www.serasa-kita.my.id --redirect
+   ```
+   Certbot menambah blok 443 dan pengalihan http→https. Pembaruan otomatis lewat timer certbot.
+8. **Firewall**: buka 80 dan 443 (mis. `ufw allow 80,443/tcp`). Port 3101 hanya di loopback, jangan dibuka. Port aplikasi harus tetap tidak publik karena rate limit per IP membaca `X-Forwarded-For` dari nginx.
+9. **Supabase**: terapkan migrasi sampai `0007`, atur Site URL dan Redirect URL (`https://serasa-kita.my.id/auth/callback`) seperti di bagian Akun di atas.
+10. Buat secrets dan variables di GitHub (tabel di atas), lalu jalankan deploy pertama.
+
+### Operasi
+
+- **Deploy manual**: tab Actions → *Deploy to VM* → *Run workflow*, atau di server: `cd <folder> && git pull --ff-only && NEXT_PUBLIC_SITE_URL=... NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_ANON_KEY=... bash deploy/deploy.sh`.
+- **Log**: `docker logs -f --tail 100 serasa`; status health: `docker inspect --format '{{.State.Health.Status}}' serasa`; cek dari server: `curl -s http://127.0.0.1:3101/api/health`.
+- **Rollback**: di server `cd <folder> && bash deploy/rollback.sh` (kembali ke `serasa:previous`, yaitu image sebelum deploy terakhir). Deploy yang gagal health check otomatis rollback. Rollback hanya mengembalikan aplikasi, bukan migrasi database.
+- Setelah live, cek `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/opengraph-image`, dan `/api/health`.
 
 ## Struktur
 ```

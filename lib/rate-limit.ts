@@ -7,7 +7,7 @@ const MAX_BUCKETS = 10_000;
 const buckets = new Map<string, Bucket>();
 
 /**
- * Rate limit sederhana di memori: cukup untuk satu instance (Coolify/Docker).
+ * Rate limit sederhana di memori: cukup untuk satu instance (satu container Docker).
  * Untuk bucket sensitif pakai `sharedRateLimit` (lapis kedua di Postgres).
  */
 export function rateLimit(key: string, limit: number, windowMs = 60_000): { ok: boolean; retryAfter: number } {
@@ -79,7 +79,7 @@ function normalizeIp(raw: string | null | undefined): string | null {
 }
 
 export function clientIp(headers: Headers): string {
-  // Entri paling kiri x-forwarded-for bisa dipalsukan klien; proxy tepercaya (Traefik/Coolify)
+  // Entri paling kiri x-forwarded-for bisa dipalsukan klien; proxy tepercaya (nginx)
   // menambahkan IP asli di ujung kanan. Nilai yang bukan IP valid jadi "unknown" (tidak jadi kunci bebas).
   return normalizeIp(headers.get("x-forwarded-for")?.split(",").at(-1)) ?? normalizeIp(headers.get("x-real-ip")) ?? "unknown";
 }

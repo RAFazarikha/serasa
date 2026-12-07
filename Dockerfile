@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --froze
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Variabel NEXT_PUBLIC_* ikut ter-inline saat build: isi sebagai Build Argument di Coolify.
+# Variabel NEXT_PUBLIC_* ikut ter-inline saat build: diberikan sebagai build arg (docker-compose.yml / deploy.yml).
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
 ARG NEXT_PUBLIC_SITE_URL

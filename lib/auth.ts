@@ -21,7 +21,7 @@ export function safeNext(value: unknown, fallback = "/riwayat"): string {
   }
 }
 
-/** Origin publik request; di balik proxy (Traefik) `request.url` bisa berisi host internal. */
+/** Origin publik request; di balik proxy (nginx) `request.url` bisa berisi host internal. */
 export function originOf(request: Request): string {
   const site = process.env.NEXT_PUBLIC_SITE_URL; // opsional: kunci origin publik, abaikan header forwarded
   if (site) {

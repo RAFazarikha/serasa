@@ -1,0 +1,44 @@
+name: Deploy to VM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploy tidak boleh tumpang tindih; yang baru menunggu yang berjalan selesai.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Hanya dari main. Environment "production" memungkinkan secret dibatasi ke branch main.
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Deploy to Virtual Machine
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          # Hanya nilai publik (di-inline ke bundle saat build). Secret server-only
+          # ada di .env.production di server dan tidak melewati GitHub.
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          PROJECT_PATH: ${{ secrets.SERASA_PROJECT_PATH }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USERNAME }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          port: ${{ secrets.VM_PORT }}
+          script_stop: true
+          command_timeout: 30m
+          envs: NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,PROJECT_PATH
+          script: |
+            cd "$PROJECT_PATH"
+            git pull --ff-only origin main
+            bash deploy/deploy.sh
