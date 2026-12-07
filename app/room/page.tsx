@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Room — Serasa" };
 export default function RoomPage() {
   return (
     <main className="page-y min-h-dvh bg-navy text-cream">
-      <div className="wrap">
+      <div className="page-wrap">
         <Link href="/" className="font-serif text-2xl italic text-cream">
           Serasa
         </Link>
@@ -17,7 +17,7 @@ export default function RoomPage() {
               Ngobrol bareng, gantian.
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-lavender/90 sm:text-lg">
-              Bikin room, bagikan kode 4 huruf, lalu gantian dapat pertanyaan yang sama di layar masing-masing.
+              Bikin room, bagikan kode 6 huruf, lalu gantian dapat pertanyaan yang sama di layar masing-masing.
             </p>
           </div>
           <RoomLobby />

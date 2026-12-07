@@ -20,7 +20,7 @@ export default async function Riwayat() {
 
   return (
     <main className="page-y min-h-dvh bg-navy text-cream">
-      <div className="wrap">
+      <div className="page-wrap">
         <Link href="/" className="font-serif text-2xl italic text-cream">
           Serasa
         </Link>

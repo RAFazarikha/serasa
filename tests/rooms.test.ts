@@ -52,9 +52,9 @@ async function newRoom(name = "Host", mode: "ngobrol" | "jodoh" = "ngobrol") {
 const rejects = (p: Promise<unknown>, status: number) =>
   assert.rejects(p, (e: unknown) => e instanceof RoomError && e.status === status);
 
-test("bikin room: kode 4 huruf, host jadi anggota pertama & giliran pertama", async () => {
+test("bikin room: kode 6 huruf, host jadi anggota pertama & giliran pertama", async () => {
   const { state, session } = await newRoom("Raka");
-  assert.match(state.code, /^[A-Z]{4}$/);
+  assert.match(state.code, /^[A-Z]{6}$/);
   assert.equal(state.hostId, session.memberId);
   assert.equal(state.turnMemberId, session.memberId);
   assert.equal(state.question, null);

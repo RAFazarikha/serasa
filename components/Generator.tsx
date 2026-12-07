@@ -135,7 +135,7 @@ export function Generator() {
 
   return (
     <section id="mulai" aria-labelledby="mulai-title" className="scroll-mt-4 pb-16 pt-4 sm:pb-20 lg:pb-24">
-      <div className="wrap">
+      <div className="page-wrap">
         <h2 id="mulai-title" className="font-serif text-4xl italic text-lavender sm:text-5xl">
           {started ? "Yuk, ngobrol." : "Mau ngobrol sama siapa?"}
         </h2>
@@ -175,42 +175,42 @@ export function Generator() {
             </button>
           </form>
         ) : (
-          <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-14">
+          <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-12">
             <QuestionCard question={question} loading={loading} animationKey={cardKey} onNext={() => void next()} />
 
-            <div className="flex flex-col gap-8 mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none lg:pt-4">
-            {twist && <TwistCard twist={twist} />}
+            <div className="flex flex-col gap-6 mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none">
+              {twist && <TwistCard twist={twist} />}
 
-            <div aria-live="polite" className="min-h-5 text-center text-sm text-lavender lg:text-left">
-              {error ? (
-                <span role="alert" className="text-cream">
-                  {error}
-                </span>
-              ) : origin === "bank" && !loading ? (
-                "Diambil dari bank pertanyaan."
-              ) : null}
-            </div>
-
-            <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:max-w-xl lg:mx-0 lg:max-w-none">
-              <button
-                type="button"
-                onClick={() => void next()}
-                disabled={loading}
-                className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
-              >
-                {loading ? "Sebentar…" : "Acak lagi"}
-              </button>
-              <SecondaryButton onClick={() => setTwist((t) => randomTwist(t?.text))}>🎴 Kartu twist</SecondaryButton>
-              <div className="grid grid-cols-3 gap-3">
-                <SecondaryButton onClick={() => void copy()} disabled={!question}>
-                  {copied ? "Tersalin ✓" : "Salin"}
-                </SecondaryButton>
-                <SecondaryButton onClick={() => question && toggle(question)} disabled={!question} pressed={isFav}>
-                  {isFav ? "♥ Favorit" : "♡ Favorit"}
-                </SecondaryButton>
-                <SecondaryButton onClick={() => setStarted(false)}>Ubah</SecondaryButton>
+              <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:max-w-xl lg:mx-0 lg:max-w-none">
+                <button
+                  type="button"
+                  onClick={() => void next()}
+                  disabled={loading}
+                  className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
+                >
+                  {loading ? "Sebentar…" : "Acak lagi"}
+                </button>
+                <SecondaryButton onClick={() => setTwist((t) => randomTwist(t?.text))}>🎴 Kartu twist</SecondaryButton>
+                <div className="grid grid-cols-3 gap-3">
+                  <SecondaryButton onClick={() => void copy()} disabled={!question}>
+                    {copied ? "Tersalin ✓" : "Salin"}
+                  </SecondaryButton>
+                  <SecondaryButton onClick={() => question && toggle(question)} disabled={!question} pressed={isFav}>
+                    {isFav ? "♥ Favorit" : "♡ Favorit"}
+                  </SecondaryButton>
+                  <SecondaryButton onClick={() => setStarted(false)}>Ubah</SecondaryButton>
+                </div>
               </div>
-            </div>
+
+              <div aria-live="polite" className="min-h-5 text-center text-sm text-lavender lg:text-left">
+                {error ? (
+                  <span role="alert" className="text-cream">
+                    {error}
+                  </span>
+                ) : origin === "bank" && !loading ? (
+                  "Diambil dari bank pertanyaan."
+                ) : null}
+              </div>
             </div>
           </div>
         )}

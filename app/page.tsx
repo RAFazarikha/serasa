@@ -15,8 +15,8 @@ export default function Home() {
     <main>
       <div className="overflow-hidden rounded-b-[2.5rem] bg-navy text-cream">
         <header className="relative pb-12 pt-[max(2rem,env(safe-area-inset-top))] sm:pb-16 lg:pb-20">
-          <Globe className="pointer-events-none absolute -right-28 -top-16 size-[26rem] text-cream/30 sm:-right-44 sm:-top-24 sm:size-[32rem] lg:hidden" />
-          <div className="wrap relative">
+          <Globe className="pointer-events-none absolute -right-28 -top-16 size-[26rem] text-cream/25 sm:-right-80 sm:-top-44 sm:size-[26rem] sm:text-cream/15 lg:hidden" />
+          <div className="page-wrap relative">
             <div className="flex items-center justify-between gap-3">
               <p className="font-serif text-2xl italic text-cream">Serasa</p>
               <AuthNav />
@@ -53,7 +53,7 @@ export default function Home() {
       </div>
 
       <section aria-labelledby="cara-title" className="py-16 sm:py-20 lg:py-24">
-        <div className="wrap">
+        <div className="page-wrap">
           <h2 id="cara-title" className="font-serif text-4xl italic sm:text-5xl">
             Cara kerjanya
           </h2>

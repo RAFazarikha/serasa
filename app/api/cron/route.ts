@@ -34,5 +34,9 @@ export async function GET(request: Request) {
   const cleaned = await db.from("rooms").delete({ count: "exact" }).lt("expires_at", new Date().toISOString());
   if (cleaned.error) console.error("[cron] bersih-bersih room gagal:", cleaned.error.message);
 
+  // retensi 1 jam: jendela rate limit hanya hitungan detik-menit
+  const hits = await db.from("rate_hits").delete({ count: "exact" }).lt("window_start", new Date(Date.now() - 3_600_000).toISOString());
+  if (hits.error) console.error("[cron] bersih-bersih rate_hits gagal:", hits.error.message);
+
   return NextResponse.json({ ok: true, questions: ping.count ?? 0, roomsRemoved: cleaned.count ?? 0 });
 }

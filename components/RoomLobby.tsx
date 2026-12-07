@@ -102,11 +102,11 @@ export function RoomLobby() {
           <span className="mb-2 block text-sm font-semibold text-lavender">Kode room</span>
           <input
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 4))}
-            placeholder="ABCD"
+            onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 6))}
+            placeholder="ABCDEF"
             required
             minLength={4}
-            maxLength={4}
+            maxLength={6}
             autoCapitalize="characters"
             autoComplete="off"
             inputMode="text"
@@ -143,7 +143,7 @@ export function RoomLobby() {
         </p>
       )}
 
-      <button type="submit" disabled={busy || !name.trim() || (mode === "gabung" && code.length !== 4)} className={ctaCls}>
+      <button type="submit" disabled={busy || !name.trim() || (mode === "gabung" && code.length !== 4 && code.length !== 6)} className={ctaCls}>
         {busy ? "Sebentar…" : mode === "buat" ? "Bikin room" : "Gabung"}
       </button>
     </form>

@@ -1,7 +1,7 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import type { ZodType } from "zod";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit, sharedRateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 
 /**
@@ -10,10 +10,11 @@ import { supabaseServer } from "@/lib/supabase/server";
  */
 export async function handleAccount<T = undefined>(
   request: Request,
-  opts: { bucket: string; limit: number; body?: ZodType<T> },
+  opts: { bucket: string; limit: number; shared?: boolean; body?: ZodType<T> },
   run: (ctx: { db: SupabaseClient; user: User; body: T }) => Promise<unknown>,
 ): Promise<NextResponse> {
-  const rl = rateLimit(`acct-${opts.bucket}:${clientIp(request.headers)}`, opts.limit);
+  const key = `acct-${opts.bucket}:${clientIp(request.headers)}`;
+  const rl = opts.shared ? await sharedRateLimit(key, opts.limit) : rateLimit(key, opts.limit);
   if (!rl.ok) {
     return NextResponse.json(
       { error: "Kebanyakan request, tunggu sebentar ya." },

@@ -92,7 +92,7 @@ html {
 }
 
 /* kolom konten responsif + padding aman untuk notch landscape */
-@utility wrap {
+@utility page-wrap {
   margin-inline: auto;
   width: 100%;
   max-width: 30rem;
@@ -108,7 +108,7 @@ html {
 }
 
 /* varian sempit untuk halaman satu kolom (mis. offline) */
-@utility wrap-narrow {
+@utility page-wrap-narrow {
   margin-inline: auto;
   width: 100%;
   max-width: 28rem;

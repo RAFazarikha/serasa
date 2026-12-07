@@ -149,7 +149,7 @@ export function RoomView({ code }: { code: string }) {
 
   const shell = (children: React.ReactNode) => (
     <main className="page-y min-h-dvh overflow-hidden bg-navy text-cream">
-      <div className="wrap">
+      <div className="page-wrap">
         <Link href="/room" className="font-serif text-2xl italic text-cream">
           Serasa
         </Link>
@@ -174,35 +174,35 @@ export function RoomView({ code }: { code: string }) {
   return shell(
     <div className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <div className="mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none lg:col-start-2 lg:row-start-1">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-lavender">Kode room</p>
-          <p className="font-serif text-6xl italic leading-none tracking-[0.15em] text-cream sm:text-7xl" aria-label={`Kode ${code.split("").join(" ")}`}>
-            {code}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void copyLink()}
-          className="min-h-11 shrink-0 rounded-full border border-lavender/40 px-4 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream"
-        >
-          {copied ? "Tersalin ✓" : "Salin link"}
-        </button>
-      </div>
-
-      <ul aria-label="Anggota room" className="mt-5 flex flex-wrap gap-2">
-        {state.members.map((m) => (
-          <li
-            key={m.id}
-            aria-current={!jodoh && m.id === state.turnMemberId ? "true" : undefined}
-            className="rounded-full border border-cream/25 px-3 py-1 text-sm text-lavender aria-[current=true]:border-cream aria-[current=true]:bg-cream aria-[current=true]:font-semibold aria-[current=true]:text-navy-700"
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <div>
+            <p className="text-sm font-semibold text-lavender">Kode room</p>
+            <p className="font-serif text-5xl italic leading-none tracking-[0.15em] text-cream sm:text-7xl" aria-label={`Kode ${code.split("").join(" ")}`}>
+              {code}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void copyLink()}
+            className="min-h-11 shrink-0 rounded-full border border-lavender/40 px-4 text-sm font-semibold text-lavender transition hover:border-cream hover:text-cream"
           >
-            {m.name}
-            {m.id === state.hostId && " ★"}
-            {m.id === me.id && " (kamu)"}
-          </li>
-        ))}
-      </ul>
+            {copied ? "Tersalin ✓" : "Salin link"}
+          </button>
+        </div>
+
+        <ul aria-label="Anggota room" className="mt-5 flex flex-wrap gap-2">
+          {state.members.map((m) => (
+            <li
+              key={m.id}
+              aria-current={!jodoh && m.id === state.turnMemberId ? "true" : undefined}
+              className="rounded-full border border-cream/25 px-3 py-1 text-sm text-lavender aria-[current=true]:border-cream aria-[current=true]:bg-cream aria-[current=true]:font-semibold aria-[current=true]:text-navy-700"
+            >
+              {m.name}
+              {m.id === state.hostId && " ★"}
+              {m.id === me.id && " (kamu)"}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
@@ -227,83 +227,83 @@ export function RoomView({ code }: { code: string }) {
           }
         />
 
-      {(() => {
-        const twist = state.question ? roomTwist(code, state.questionCount) : null;
-        return twist ? (
-          <div key={state.questionCount} className="mx-auto mt-5 max-w-md sm:max-w-xl lg:max-w-none">
-            <TwistCard twist={twist} />
-          </div>
-        ) : null;
-      })()}
+        {(() => {
+          const twist = state.question ? roomTwist(code, state.questionCount) : null;
+          return twist ? (
+            <div key={state.questionCount} className="mx-auto mt-5 max-w-md sm:max-w-xl lg:max-w-none">
+              <TwistCard twist={twist} />
+            </div>
+          ) : null;
+        })()}
       </div>
 
       <div className="mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none lg:col-start-2 lg:row-start-2">
-      <div aria-live="polite" className="min-h-5 text-center text-sm">
-        {error && (
-          <span role="alert" className="text-cream">
-            {error}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-2 flex flex-col gap-3">
-        {jodoh && state.question ? (
-          <JodohPanel
-            key={state.question.id}
-            state={state}
-            meId={me.id}
-            isHost={isHost}
-            busy={busy}
-            onAnswer={(t) => void answer(t)}
-            onReveal={() => void advance("reveal")}
-            onNext={() => void advance("next")}
-          />
-        ) : !state.question ? (
-          isHost && (
-            <button
-              type="button"
-              onClick={() => void advance("next")}
-              disabled={busy}
-              className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
-            >
-              {busy ? "Sebentar…" : "Mulai ngobrol"}
-            </button>
-          )
-        ) : (
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => void advance("next")}
-              disabled={!canAct || busy}
-              className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/40 disabled:text-navy-400"
-            >
-              Selesai, lanjut
-            </button>
-            <button
-              type="button"
-              onClick={() => void advance("skip")}
-              disabled={!canAct || busy}
-              className="min-h-12 rounded-full border border-lavender/40 px-6 py-4 text-base font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.98] disabled:opacity-40"
-            >
-              Skip
-            </button>
-          </div>
-        )}
-
-        <div role="group" aria-label="Reaksi" className="mt-3 flex justify-between gap-2 sm:gap-3">
-          {REACTION_EMOJIS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => void react(e)}
-              aria-label={`Kirim reaksi ${e}`}
-              className="flex-1 rounded-2xl border border-cream/20 py-3 text-2xl transition hover:border-cream active:scale-90"
-            >
-              {e}
-            </button>
-          ))}
+        <div aria-live="polite" className="min-h-5 text-center text-sm">
+          {error && (
+            <span role="alert" className="text-cream">
+              {error}
+            </span>
+          )}
         </div>
-      </div>
+
+        <div className="mt-2 flex flex-col gap-3">
+          {jodoh && state.question ? (
+            <JodohPanel
+              key={state.question.id}
+              state={state}
+              meId={me.id}
+              isHost={isHost}
+              busy={busy}
+              onAnswer={(t) => void answer(t)}
+              onReveal={() => void advance("reveal")}
+              onNext={() => void advance("next")}
+            />
+          ) : !state.question ? (
+            isHost && (
+              <button
+                type="button"
+                onClick={() => void advance("next")}
+                disabled={busy}
+                className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/60 disabled:text-navy-400"
+              >
+                {busy ? "Sebentar…" : "Mulai ngobrol"}
+              </button>
+            )
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => void advance("next")}
+                disabled={!canAct || busy}
+                className="min-h-12 rounded-full bg-cream px-6 py-4 text-base font-bold text-navy-700 shadow-lg shadow-navy-900/30 transition hover:bg-cream-200 active:scale-[0.98] disabled:bg-cream-100/40 disabled:text-navy-400"
+              >
+                Selesai, lanjut
+              </button>
+              <button
+                type="button"
+                onClick={() => void advance("skip")}
+                disabled={!canAct || busy}
+                className="min-h-12 rounded-full border border-lavender/40 px-6 py-4 text-base font-semibold text-lavender transition hover:border-cream hover:text-cream active:scale-[0.98] disabled:opacity-40"
+              >
+                Skip
+              </button>
+            </div>
+          )}
+
+          <div role="group" aria-label="Reaksi" className="mt-3 flex justify-between gap-2 sm:gap-3">
+            {REACTION_EMOJIS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => void react(e)}
+                aria-label={`Kirim reaksi ${e}`}
+                className="flex-1 rounded-2xl border border-cream/20 py-3 text-2xl transition hover:border-cream active:scale-90"
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        </div>
 
       </div>
 

@@ -14,6 +14,7 @@ import {
 
 /** Tanpa I dan O supaya tidak tertukar dengan 1 dan 0 saat dibacakan. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const CODE_LENGTH = 6;
 const SEEN_LIMIT = 30;
 
 /** Error yang aman ditampilkan ke klien, lengkap dengan status HTTP. */
@@ -52,7 +53,7 @@ function randomCode(): string {
   const n = CODE_ALPHABET.length;
   const limit = 256 - (256 % n); // rejection sampling: tanpa modulo bias
   let out = "";
-  while (out.length < 4) {
+  while (out.length < CODE_LENGTH) {
     const [b] = crypto.getRandomValues(new Uint8Array(1));
     if (b < limit) out += CODE_ALPHABET[b % n];
   }

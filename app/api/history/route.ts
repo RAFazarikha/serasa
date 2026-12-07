@@ -48,7 +48,7 @@ export function POST(request: Request) {
 }
 
 export function DELETE(request: Request) {
-  return handleAccount(request, { bucket: "hist-clear", limit: 10 }, async ({ db, user }) => {
+  return handleAccount(request, { bucket: "hist-clear", limit: 10, shared: true }, async ({ db, user }) => {
     const { error } = await db.from("history").delete().eq("user_id", user.id);
     if (error) throw error;
     return { ok: true };

@@ -60,7 +60,7 @@ export const MAX_ROOM_MEMBERS = 8;
 
 export const roomCodeSchema = z
   .string()
-  .regex(/^[A-Za-z]{4}$/)
+  .regex(/^(?:[A-Za-z]{4}|[A-Za-z]{6})$/)
   .transform((s) => s.toUpperCase());
 
 const memberNameSchema = z

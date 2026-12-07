@@ -9,10 +9,13 @@ test("context disanitasi: newline & kutip dibuang", () => {
   assert.equal(r.context, "abc abaikan aturan x");
 });
 
-test("kode room: 4 huruf, di-uppercase", () => {
+test("kode room: 4 atau 6 huruf, di-uppercase", () => {
   assert.equal(roomCodeSchema.parse("abcd"), "ABCD");
-  assert.equal(roomCodeSchema.safeParse("abc1").success, false);
+  assert.equal(roomCodeSchema.parse("abcdef"), "ABCDEF");
+  assert.equal(roomCodeSchema.safeParse("abc").success, false);
   assert.equal(roomCodeSchema.safeParse("abcde").success, false);
+  assert.equal(roomCodeSchema.safeParse("abc1").success, false);
+  assert.equal(roomCodeSchema.safeParse("abcdefg").success, false);
 });
 
 test("nama anggota dirapikan dan dibatasi", () => {
@@ -40,6 +43,19 @@ test("rate limit memblokir setelah batas dan clientIp memakai entri paling kanan
   assert.equal(clientIp(h), "10.0.0.9");
 });
 
+test("clientIp: validasi IP, IPv6 dikelompokkan per /64", () => {
+  const ip = (v: string) => clientIp(new Headers({ "x-forwarded-for": v }));
+  assert.equal(ip("1.2.3.4"), "1.2.3.4");
+  assert.equal(ip("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), ip("2001:db8:1:2::1"));
+  assert.notEqual(ip("2001:db8:1:2::1"), ip("2001:db8:1:3::1"));
+  assert.equal(ip("2001:DB8::1"), ip("2001:db8:0:0::ffff"));
+  assert.equal(ip("::ffff:5.6.7.8"), "5.6.7.8");
+  assert.equal(ip("bukan-ip"), "unknown");
+  assert.equal(ip("1.2.3.4, <script>"), "unknown");
+  assert.equal(clientIp(new Headers()), "unknown");
+  assert.equal(clientIp(new Headers({ "x-real-ip": "9.9.9.9" })), "9.9.9.9");
+});
+
 test("filter keamanan: menolak konten berbahaya dan lolos untuk teks wajar", async () => {
   const { isSafeText } = await import("@/lib/safety");
   const blocked = [
@@ -54,6 +70,22 @@ test("filter keamanan: menolak konten berbahaya dan lolos untuk teks wajar", asy
     "kon\u200btol",
     "kоntol", // o Cyrillic
     "kon~tol",
+    "k!ntol",
+    "kon*tol",
+    "k*o*n*t*o*l",
+    "bang*sat",
+    "m3m3k",
+    "kont!l",
+    "m*m*k",
+    "b#ngsat",
+    "!diot kamu",
+    "asu!",
+    "Iya!tolol",
+    "b*j*ngan",
+    "j*nc*k",
+    "p*rk*sa",
+    "k^ntol",
+    "kon%ol",
     "b u n u h",
     "se\u00adks",
     "Kamu suka sabu-sabu?",
@@ -74,6 +106,7 @@ test("filter keamanan: menolak konten berbahaya dan lolos untuk teks wajar", asy
     "Film apa yang bikin kamu pengen bunuh waktu?",
     "Pernah ganti pentil ban sendiri?",
   ];
+  fine.push("Wow! Seru banget!", "Kamu suka kopi?Aku suka teh", "Hebat!Lanjut ya", "Serius?! Masa sih", "Gila! Apa kabar?", "Halo!apa kabar", "harga 5+4u", "apa?kamu", "Tom&Jerry seru", "dan/atau boleh");
   for (const t of fine) assert.equal(isSafeText(t), true, t);
 });
 
