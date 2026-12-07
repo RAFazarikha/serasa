@@ -72,6 +72,15 @@ export default function Home() {
           <footer className="mt-12 flex flex-col items-center gap-1 pb-[env(safe-area-inset-bottom)] text-xs text-ink-soft">
             <Wordmark size="text-xl" className="text-navy dark:text-cream" />
             <p>
+              <Link href="/privasi" className="underline underline-offset-4">
+                Privasi
+              </Link>
+              {" · "}
+              <Link href="/syarat" className="underline underline-offset-4">
+                Syarat
+              </Link>
+            </p>
+            <p>
               {site.displayHost} · © {new Date().getFullYear()}
             </p>
           </footer>

@@ -19,4 +19,6 @@ export const site = {
   locale: "id_ID",
   /** Domain produksi, untuk tampilan footer. */
   displayHost: "serasa-kita.my.id",
+  /** Email kontak untuk halaman privasi/syarat. Kosong = baris kontak tidak ditampilkan. */
+  contactEmail: "fazarikha923@gmail.com",
 } as const;
