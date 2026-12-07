@@ -92,7 +92,7 @@ Rate limit: `RATE_LIMIT_PER_MINUTE` per IP, in-memory (cukup untuk satu instance
 Selain instruksi di prompt, `lib/safety.ts` menyaring teks: keluaran LLM (ditolak lalu dicoba ulang/fallback), contoh dari bank, konteks bebas user, nama anggota, dan jawaban jodoh. Daftar kata konservatif (seksual eksplisit, kekerasan/menyakiti diri, narkoba, hinaan kasar), dengan normalisasi leetspeak dan pemisah (`k.o.n.t.o.l`). Ini filter sederhana, bukan moderasi penuh; tambahkan kata di `BLOCKED` dan tes di `tests/unit.test.ts`.
 
 ## PWA & cron (Fase 4)
-- Ikon PNG 192/512/maskable + apple-touch-icon (`public/icons/`), manifest dengan shortcut, halaman `/offline`, tombol *Pasang aplikasi*. Service worker hanya menyimpan halaman publik (`/`, `/room`); `/api`, `/auth`, `/riwayat`, dan `/masuk` tidak pernah di-cache.
+- Favicon (`app/favicon.ico`, PNG 16/32), ikon PNG 192/512/maskable + apple-touch-icon (`public/icons/`), halaman `/privasi` dan `/syarat`, manifest dengan shortcut, halaman `/offline`, tombol *Pasang aplikasi*. Service worker hanya menyimpan halaman publik (`/`, `/room`); `/api`, `/auth`, `/riwayat`, dan `/masuk` tidak pernah di-cache.
 - `GET /api/cron` (header `Authorization: Bearer $CRON_SECRET`) memanggil database (menjaga Supabase free tier tidak di-pause) dan menghapus room kedaluwarsa. Tanpa `CRON_SECRET` endpoint nonaktif (503). Jadwal: `.github/workflows/keepalive.yml` (tiap 2 hari), atau cron server. Isi secrets repo `APP_URL` dan `CRON_SECRET`.
 
 ## CI/CD & Deploy (domain `serasa-kita.my.id`)
@@ -118,7 +118,7 @@ nginx (443, certbot) ──► 127.0.0.1:3101 ──► container serasa (port 3
 
 ### GitHub Secrets dan Variables (repo Serasa)
 
-Secrets (buat di environment `production`: Settings → Environments → New environment, batasi *Deployment branches* ke `main`; secret repo biasa juga terbaca, tapi environment lebih aman):
+Secrets deploy (buat di environment `production`: Settings → Environments → New environment, batasi *Deployment branches* ke `main`). `APP_URL` dan `CRON_SECRET` **bukan** secret environment, lihat tabel berikutnya:
 
 | Nama | Fungsi | Status |
 |---|---|---|
@@ -127,8 +127,13 @@ Secrets (buat di environment `production`: Settings → Environments → New env
 | `VM_SSH_KEY` | private key SSH | sama dengan kha-porto |
 | `VM_PORT` | port SSH | sama dengan kha-porto |
 | `SERASA_PROJECT_PATH` | folder aplikasi di server (mis. `/home/<user>/serasa`) | baru (di kha-porto namanya `PROJECT_PATH`) |
-| `APP_URL` | `https://serasa-kita.my.id`, dipakai `keepalive.yml` | baru |
-| `CRON_SECRET` | sama dengan `CRON_SECRET` di `.env.production`, dipakai `keepalive.yml` | baru |
+
+Secrets repository untuk `keepalive.yml` (Settings → Secrets and variables → Actions → *Repository secrets*). Workflow itu tidak memakai environment, jadi secret environment tidak terbaca olehnya:
+
+| Nama | Fungsi |
+|---|---|
+| `APP_URL` | `https://serasa-kita.my.id` |
+| `CRON_SECRET` | sama persis dengan `CRON_SECRET` di `.env.production` |
 
 Variables (Settings → Secrets and variables → Actions → Variables). Nilainya publik karena ikut ter-inline ke bundle browser:
 
@@ -138,7 +143,7 @@ Variables (Settings → Secrets and variables → Actions → Variables). Nilain
 | `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon/publishable key |
 
-Secret server-only (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `CRON_SECRET`, dst.) **tidak** dibuat di GitHub. Isinya hanya di `.env.production` di server.
+Secret server-only (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, dst.) **tidak** dibuat di GitHub. Isinya hanya di `.env.production` di server. Pengecualian: `CRON_SECRET` ada di keduanya (server dan repository secret di atas).
 
 ### Setup satu kali di server
 
