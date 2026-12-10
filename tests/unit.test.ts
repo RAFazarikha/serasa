@@ -32,6 +32,8 @@ test("advance menolak token bukan uuid dan aksi liar", () => {
 test("cleanQuestion merapikan keluaran LLM", () => {
   assert.equal(cleanQuestion('1. "Lagu apa yang bikin kamu nangis?"'), "Lagu apa yang bikin kamu nangis?");
   assert.equal(cleanQuestion("pendek"), null);
+  assert.equal(cleanQuestion("Hal apa yang bikin kamu gemes sama aku?"), null);
+  assert.ok(cleanQuestion("Hal apa yang pengin kamu akui ke temanmu?"));
 });
 
 test("rate limit memblokir setelah batas dan clientIp memakai entri paling kanan", () => {

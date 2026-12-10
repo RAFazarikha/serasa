@@ -7,6 +7,7 @@ Aturan:
 - Pertanyaan harus baru. Ikuti gaya contoh, jangan menyalin atau sekadar memparafrase contoh.
 - Hindari SARA, politik praktis, konten seksual eksplisit, kekerasan, narkoba, menyakiti diri, kata kasar, dan hal yang merendahkan orang.
 - Pertanyaan harus bisa dijawab siapa saja tanpa konteks tambahan.
+- Pertanyaan dibacakan aplikasi, bukan oleh salah satu pemain. Sapa penjawab dengan "kamu" atau pakai "kita". Jangan pernah pakai "aku", "gue", atau "gw"; kalau perlu menyebut lawan bicara, sebut perannya (mis. "pasanganmu", "temanmu").
 - Output HANYA teks pertanyaannya. Tanpa penomoran, tanpa tanda kutip, tanpa pembuka atau penjelasan.`;
 
 const RELATIONSHIP_HINT: Record<Relationship, string> = {
@@ -65,5 +66,6 @@ export function cleanQuestion(raw: string): string | null {
     .replace(/^["“”'`]+|["“”'`]+$/g, "")
     .trim();
   if (text.length < 10 || text.length > 300) return null;
+  if (/\b(aku|gue|gua|gw|saya)\b/i.test(text)) return null; // penanyanya tidak jelas, apalagi di room
   return text;
 }
