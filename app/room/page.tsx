@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RoomLobby } from "@/components/RoomLobby";
+import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Room" };
+const title = "Main Bareng: Kartu Pertanyaan Online";
+const description = "Bikin room, bagikan kodenya, lalu jawab kartu pertanyaan bareng dari HP masing-masing. Gratis, tanpa daftar.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { type: "website", siteName: site.name, locale: site.locale, url: "./", title, description, images: "/opengraph-image" },
+  twitter: { card: "summary_large_image", title, description, images: "/opengraph-image" },
+};
 
 export default function RoomPage() {
   return (

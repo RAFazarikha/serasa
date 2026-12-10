@@ -1,10 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthNav } from "@/components/AuthNav";
 import { Generator } from "@/components/Generator";
+import { CategoryLinks } from "@/components/CategoryLinks";
 import { Globe } from "@/components/Globe";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { JsonLd } from "@/components/json-ld";
 import { Wordmark } from "@/components/wordmark";
+import { SEO_CATEGORIES } from "@/lib/seo/categories";
 import { site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: `Generator Pertanyaan Random & Deep Talk | ${site.name}` },
+};
+
+// Nama situs yang ditampilkan Google di hasil pencarian.
+const WEBSITE_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  url: site.url,
+  inLanguage: "id",
+  description: site.description,
+};
 
 const STEPS = [
   { n: "01", title: "Pilih suasananya", body: "Sama siapa, topiknya apa, seberapa dalam. Kamu yang atur." },
@@ -15,6 +33,7 @@ const STEPS = [
 export default function Home() {
   return (
     <main>
+      <JsonLd data={WEBSITE_LD} />
       <div className="overflow-hidden rounded-b-[2.5rem] bg-navy text-cream">
         <header className="relative pb-12 pt-[max(2rem,env(safe-area-inset-top))] sm:pb-16 lg:pb-20">
           <Globe className="pointer-events-none absolute -right-28 -top-16 size-[26rem] text-cream/25 sm:-right-80 sm:-top-44 sm:size-[26rem] sm:text-cream/15 lg:hidden" />
@@ -29,7 +48,7 @@ export default function Home() {
                   Serasa kita ngobrol.
                 </h1>
                 <p className="mt-5 max-w-sm text-base leading-relaxed text-lavender/90 sm:max-w-md sm:text-lg lg:max-w-lg lg:text-xl">
-                  {site.tagline}. Pertanyaan random buat pasangan, gebetan, teman, dan keluarga, dibuat AI dan ditulis kayak orang beneran.
+                  {site.tagline}. Pertanyaan random dan deep talk buat pasangan, gebetan, teman, dan keluarga, dibuat AI dan ditulis kayak orang beneran.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a
@@ -68,9 +87,19 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <div className="mt-14">
+            <CategoryLinks title="Pilih suasana obrolan" />
+          </div>
           <InstallPrompt />
           <footer className="mt-12 flex flex-col items-center gap-1 pb-[env(safe-area-inset-bottom)] text-xs text-ink-soft">
             <Wordmark size="text-xl" className="text-navy dark:text-cream" />
+            <nav aria-label="Halaman suasana obrolan" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+              {SEO_CATEGORIES.map((c) => (
+                <Link key={c.slug} href={`/${c.slug}`} className="underline underline-offset-4">
+                  {c.name}
+                </Link>
+              ))}
+            </nav>
             <p>
               <Link href="/privasi" className="underline underline-offset-4">
                 Privasi

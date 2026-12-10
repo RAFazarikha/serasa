@@ -14,7 +14,7 @@ export const site = {
   url,
   host: new URL(url).host,
   description:
-    "Generator pertanyaan obrolan random buat pasangan, gebetan, teman, dan keluarga. Dibuat AI, ditulis santai ala Gen Z.",
+    "Generator pertanyaan random dan deep talk bahasa Indonesia buat pasangan, gebetan, teman, dan keluarga. Gratis, tanpa daftar.",
   tagline: "Obrolan yang bikin serasa dekat",
   locale: "id_ID",
   /** Domain produksi, untuk tampilan footer. */

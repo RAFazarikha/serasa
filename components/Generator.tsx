@@ -36,10 +36,11 @@ const INTENSITY_OPTIONS = [
 
 const SEEN_LIMIT = 30;
 
-export function Generator() {
-  const [relationship, setRelationship] = useState<Relationship>("pasangan");
-  const [category, setCategory] = useState<Category | "acak">("acak");
-  const [intensity, setIntensity] = useState<string>("2");
+/** Props = pilihan awal, dipakai halaman topik. */
+export function Generator(preset: { relationship?: Relationship; category?: Category; intensity?: number }) {
+  const [relationship, setRelationship] = useState<Relationship>(preset.relationship ?? "pasangan");
+  const [category, setCategory] = useState<Category | "acak">(preset.category ?? "acak");
+  const [intensity, setIntensity] = useState<string>(String(preset.intensity ?? 2));
   const [context, setContext] = useState("");
 
   const [started, setStarted] = useState(false);

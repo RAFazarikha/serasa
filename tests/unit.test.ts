@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { cleanQuestion } from "@/lib/ai/prompt";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { questionGroups, SEED_BANK, SEO_CATEGORIES } from "@/lib/seo/categories";
 import { advanceSchema, generateInputSchema, joinRoomSchema, roomCodeSchema } from "@/lib/schema";
 
 test("context disanitasi: newline & kutip dibuang", () => {
@@ -138,4 +140,22 @@ test("twist room: deterministik, hanya tiap kelipatan 4", async () => {
   assert.ok(a);
   assert.deepEqual(roomTwist("ABCD", TWIST_EVERY), a);
   assert.ok(roomTwist("ABCD", TWIST_EVERY * 2));
+});
+
+test("halaman kategori: isi cukup, unik, dan sesuai batas", () => {
+  for (const key of ["slug", "title", "description", "h1"] as const) {
+    assert.equal(new Set(SEO_CATEGORIES.map((c) => c[key])).size, SEO_CATEGORIES.length, key);
+  }
+  for (const c of SEO_CATEGORIES) {
+    const questions = questionGroups(c).flatMap((g) => g.questions);
+    assert.ok(questions.length >= 20 && questions.length <= 30, `${c.slug}: ${questions.length}`);
+    assert.ok(c.description.length <= 155, `${c.slug}: ${c.description.length}`);
+    const words = c.intro.join(" ").split(/\s+/).length;
+    assert.ok(words >= 120 && words <= 200, `${c.slug}: ${words} kata`);
+    assert.ok(c.faq.length >= 4 && c.faq.length <= 5, c.slug);
+    assert.ok(c.related.every((r) => r !== c.slug && SEO_CATEGORIES.some((x) => x.slug === r)), c.slug);
+  }
+  const files = readdirSync("data/seed").filter((f) => f.endsWith(".json"));
+  const total = files.reduce((n, f) => n + JSON.parse(readFileSync(`data/seed/${f}`, "utf8")).length, 0);
+  assert.equal(SEED_BANK.length, total, "ada file seed yang belum diimpor di lib/seo/categories.ts");
 });
